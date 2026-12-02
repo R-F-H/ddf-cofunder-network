@@ -1,0 +1,76 @@
+{
+ "url": "file://./index.html",
+ "date": "2026-12-02T23:55:57.927Z",
+ "results": [
+  {
+   "name": "[1440px] screenshot",
+   "ok": true,
+   "detail": "docs/screens/verify-1440.png"
+  },
+  {
+   "name": "[1440px] dropdown lists every program",
+   "ok": true,
+   "detail": "16 options vs 16 CSV rows"
+  },
+  {
+   "name": "[1440px] every program highlights exactly its CSV funders and opens its card",
+   "ok": true,
+   "detail": "16/16"
+  },
+  {
+   "name": "[1440px] Reset clears highlights, filters, panel, playback",
+   "ok": true,
+   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.9610286789606126}"
+  },
+  {
+   "name": "[1440px] every Back button returns to the view it names",
+   "ok": true,
+   "detail": "376 back clicks across 104 funders and 16 programs; 0 failures "
+  },
+  {
+   "name": "[1440px] zero console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[390px] screenshot",
+   "ok": true,
+   "detail": "docs/screens/verify-390.png"
+  },
+  {
+   "name": "[390px] dropdown lists every program",
+   "ok": true,
+   "detail": "16 options vs 16 CSV rows"
+  },
+  {
+   "name": "[390px] every program highlights exactly its CSV funders and opens its card",
+   "ok": true,
+   "detail": "16/16"
+  },
+  {
+   "name": "[390px] Reset clears highlights, filters, panel, playback",
+   "ok": true,
+   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.6208560211053274}"
+  },
+  {
+   "name": "[390px] every Back button returns to the view it names",
+   "ok": true,
+   "detail": "376 back clicks across 104 funders and 16 programs; 0 failures "
+  },
+  {
+   "name": "[390px] every tap target >= 16px radius",
+   "ok": true,
+   "detail": "min 16.0px"
+  },
+  {
+   "name": "[390px] no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "name": "[390px] zero console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,447 @@
+{
+ "Doris Duke Foundation": {
+  "endowment_usd": 2220057787,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/823691183.json",
+  "website": "https://www.dorisduke.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024; EIN 82-3691183 (ProPublica name 'Doris Duke Charitable Foundation Inc'). EIN-to-rebrand link not confirmed on dorisduke.org. Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Andrew W. Mellon Foundation": {
+  "endowment_usd": 7894931360,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/131879954.json",
+  "website": "https://www.mellon.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Ford Foundation": {
+  "endowment_usd": 17482000476,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/131684331.json",
+  "website": "https://www.fordfoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "William and Flora Hewlett Foundation": {
+  "endowment_usd": 14202751280,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/941655673.json",
+  "website": "https://hewlett.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "David and Lucile Packard Foundation": {
+  "endowment_usd": 8547237871,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/942278431.json",
+  "website": "https://www.packard.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "John D. and Catherine T. MacArthur Foundation": {
+  "endowment_usd": 9311570852,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/237093598.json",
+  "website": "https://www.macfound.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Gordon and Betty Moore Foundation": {
+  "endowment_usd": 11522694235,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/943397785.json",
+  "website": "https://www.moore.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Walton Family Foundation": {
+  "endowment_usd": 8646248583,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/133441466.json",
+  "website": "https://www.waltonfamilyfoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Rockefeller Foundation": {
+  "endowment_usd": 6401585166,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/131659629.json",
+  "website": "https://www.rockefellerfoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Rockefeller Brothers Fund": {
+  "endowment_usd": 1418990015,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/131760106.json",
+  "website": "https://www.rbf.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Carnegie Corporation of New York": {
+  "endowment_usd": 4536407530,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/131628151.json",
+  "website": "https://www.carnegie.org/",
+  "note": "990-PF FMV total assets EOY, FY ending Sep 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Annie E. Casey Foundation": {
+  "endowment_usd": 3468447673,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/521951681.json",
+  "website": "https://www.aecf.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Conrad N. Hilton Foundation": {
+  "endowment_usd": 7362883680,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/943100217.json",
+  "website": "https://www.hiltonfoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Duke Endowment": {
+  "endowment_usd": 5020065655,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/560529965.json",
+  "website": "https://www.dukeendowment.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "John S. and James L. Knight Foundation": {
+  "endowment_usd": 2533415674,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/650464177.json",
+  "website": "https://knightfoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Wallace Foundation": {
+  "endowment_usd": 1756582199,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/136183757.json",
+  "website": "https://wallacefoundation.org/",
+  "note": "990-PF FMV total assets EOY, Dec 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Robert Rauschenberg Foundation": {
+  "endowment_usd": 521728007,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/650200989.json",
+  "website": "https://www.rauschenbergfoundation.org/",
+  "note": "990-PF FMV total assets EOY, FY ending May 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Andy Warhol Foundation for the Visual Arts": {
+  "endowment_usd": 401898262,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/133410749.json",
+  "website": "https://warholfoundation.org/",
+  "note": "990-PF FMV total assets EOY, FY ending Apr 2024 Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Stavros Niarchos Foundation": {
+  "endowment_usd": "",
+  "endowment_year": "",
+  "endowment_source": "",
+  "website": "https://www.snf.org/",
+  "note": "Greek foundation; no US 990-PF filer found; endowment not found."
+ },
+ "Open Society Foundations": {
+  "endowment_usd": 10843807551,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/api/v2/organizations/263753801.json",
+  "website": "https://www.opensocietyfoundations.org/",
+  "note": "Foundation to Promote Open Society (EIN 26-3753801) only, 990-PF FMV total assets EOY Dec 2024; not the whole OSF network. Value = 'fairmrktvalamt' in ProPublica's API (the org web page shows book value)."
+ },
+ "Adolph and Esther Gottlieb Foundation": {
+  "website": "https://www.gottliebfoundation.org"
+ },
+ "Alaska Conservation Foundation": {
+  "website": "https://alaskaconservation.org"
+ },
+ "Aliad Fund at the Boston Foundation": {
+  "website": "https://www.tbf.org"
+ },
+ "Amazon Literary Partnership": {
+  "website": "https://www.aboutamazon.com/news/tag/amazon-literary-partnership"
+ },
+ "American Cancer Society": {
+  "website": "https://www.cancer.org"
+ },
+ "American Heart Association": {
+  "website": "https://www.heart.org"
+ },
+ "Bloomberg Philanthropies": {
+  "website": "https://www.bloomberg.org"
+ },
+ "Booth Ferris Foundation": {
+  "website": "https://www.jpmorgan.com/solutions/private-bank/foundations/boothferris"
+ },
+ "Carolee Schneemann Foundation": {
+  "website": "https://schneemannfoundation.org"
+ },
+ "Dana Foundation": {
+  "website": "https://dana.org"
+ },
+ "David Rockefeller Fund": {
+  "website": "https://www.drfund.org"
+ },
+ "Decolonizing Wealth Project": {
+  "website": "https://decolonizingwealth.com"
+ },
+ "Deutsche Bank Americas Foundation": {
+  "website": "https://country.db.com/usa/responsibility/grant-guidelines"
+ },
+ "Donaghue Foundation": {
+  "website": "https://donaghue.org"
+ },
+ "Emily Hall Tremaine Foundation": {
+  "website": "https://www.tremainefoundation.org"
+ },
+ "Estée Lauder Companies Charitable Foundation": {
+  "website": "https://www.elcompanies.com/our-impact/social/social-investments"
+ },
+ "Grantmakers in the Arts": {
+  "website": "https://www.giarts.org"
+ },
+ "Jane's Trust": {
+  "website": "https://www.hembar.com/janes-trust-foundation"
+ },
+ "John Templeton Foundation": {
+  "endowment_usd": 3599488250,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/621322826/202533009349100608/full",
+  "website": "https://www.templeton.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Kinkade Family Foundation": {
+  "website": "https://kinkadefamilyfoundation.org"
+ },
+ "Lambent Foundation": {
+  "website": "https://lambentfoundation.org"
+ },
+ "Laurie M. Tisch Illumination Fund": {
+  "website": "https://thelmtif.org"
+ },
+ "LeRoy Neiman and Janet Byrne Neiman Foundation": {
+  "website": "https://leroyneimanfoundation.org"
+ },
+ "Lenore G. Tawney Foundation": {
+  "website": "https://lenoretawney.org"
+ },
+ "Lily Auchincloss Foundation": {
+  "website": "https://lilynyc.org"
+ },
+ "Lyndhurst Foundation": {
+  "website": "https://lyndhurstfoundation.org"
+ },
+ "Mertz Gilmore Foundation": {
+  "website": "https://www.mertzgilmore.org"
+ },
+ "Metabolic Studio": {
+  "website": "https://metabolicstudio.org"
+ },
+ "Mike Kelley Foundation for the Arts": {
+  "website": "https://mikekelleyfoundation.org"
+ },
+ "Miranda Family Fund": {
+  "website": "https://hispanicfederation.org/miranda-family-fund"
+ },
+ "Pierre and Tana Matisse Foundation": {
+  "website": "https://matissefoundation.org"
+ },
+ "Re:wild": {
+  "website": "https://www.rewild.org"
+ },
+ "Resources Legacy Fund": {
+  "website": "https://resourceslegacyfund.org"
+ },
+ "Riverview Foundation": {
+  "website": "https://riverviewfdn.org"
+ },
+ "Robin Hood": {
+  "website": "https://robinhood.org"
+ },
+ "Susan G. Komen": {
+  "website": "https://www.komen.org"
+ },
+ "Teiger Foundation": {
+  "website": "https://teigerfoundation.org"
+ },
+ "UJA-Federation of New York": {
+  "website": "https://ujafedny.org"
+ },
+ "Walder Foundation": {
+  "website": "https://www.walderfoundation.org"
+ },
+ "Water Foundation": {
+  "website": "https://waterfdn.org"
+ },
+ "Wells Fargo Foundation": {
+  "website": "https://www.wellsfargo.com/about/responsibility-and-impact/community-giving/"
+ },
+ "MacKenzie Scott and Dan Jewett": {
+  "website": "https://yieldgiving.com"
+ },
+ "Burroughs Wellcome Fund": {
+  "endowment_usd": 885672359,
+  "endowment_year": 2025,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/237225395/202621979349100912/full",
+  "website": "https://www.bwfund.org",
+  "note": "990-PF FMV total assets, FY Sep 2024-Aug 2025"
+ },
+ "Richard King Mellon Foundation": {
+  "endowment_usd": 3464902651,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/251127705/202503179349103185/full",
+  "website": "https://www.rkmf.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "William Penn Foundation": {
+  "endowment_usd": 3435225624,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/231503488/202543189349102354/full",
+  "website": "https://williampennfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Surdna Foundation": {
+  "endowment_usd": 1231171978,
+  "endowment_year": 2025,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/136108163/202601359349100805/full",
+  "website": "https://surdna.org",
+  "note": "990-PF FMV total assets, FY Jul 2024-Jun 2025"
+ },
+ "JPB Foundation": {
+  "endowment_usd": 4069471666,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/900747216/202513219349101966/full",
+  "website": "https://www.freedomtogether.org",
+  "note": "990-PF FMV total assets, FY2024; filed as Freedom Together Foundation (renamed JPB; jpbfoundation.org redirects)"
+ },
+ "New York Community Trust": {
+  "endowment_usd": 3517968264,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/133062214",
+  "website": "https://thenytrust.org",
+  "note": "Form 990 total assets EOY (book), FY2024; community foundation incl. donor-advised funds"
+ },
+ "Lumina Foundation": {
+  "endowment_usd": 1544151334,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/351813228/202533219349105458/full",
+  "website": "https://www.luminafoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Robertson Foundation": {
+  "endowment_usd": 507192027,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/137068398/202503219349104680/full",
+  "website": "https://www.robertsonfoundation.org",
+  "note": "990-PF FMV total assets at 12/31/2024 (short-period return)"
+ },
+ "Rita Allen Foundation": {
+  "endowment_usd": 212326622,
+  "endowment_year": 2025,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/136116429/202602959349100425/full",
+  "website": "https://ritaallen.org",
+  "note": "990-PF FMV total assets, FY2025"
+ },
+ "Nathan Cummings Foundation": {
+  "endowment_usd": 482551138,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/237093201/202543169349101824/full",
+  "website": "https://nathancummings.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Wyss Foundation": {
+  "endowment_usd": 2415291562,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/251823874/202503129349100700/full",
+  "website": "https://www.wyssfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Christensen Fund": {
+  "endowment_usd": 354475645,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/946055879/202513149349102576/full",
+  "website": "https://www.christensenfund.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Mozilla Foundation": {
+  "endowment_usd": 123347649,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/200097189",
+  "website": "https://www.mozillafoundation.org",
+  "note": "Form 990 total assets EOY (book), FY2024; not an endowment"
+ },
+ "Kapor Foundation": {
+  "endowment_usd": 115527306,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/943330604/202543189349103969/full",
+  "website": "https://kaporfoundation.org",
+  "note": "990-PF FMV total assets, FY2024; filed as Mitchell Kapor Foundation"
+ },
+ "Siegel Family Endowment": {
+  "endowment_usd": 568077763,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/451742989/202523219349105072/full",
+  "website": "https://www.siegelendowment.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Charles H. Revson Foundation": {
+  "endowment_usd": 204898852,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/136126105/202543169349102319/full",
+  "website": "https://revsonfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Howard Gilman Foundation": {
+  "endowment_usd": 630112052,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/133097486/202533099349100138/full",
+  "website": "https://howardgilmanfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Altman Foundation": {
+  "endowment_usd": 286541001,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/131623879/202513169349103621/full",
+  "website": "https://www.altmanfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Jerome Foundation": {
+  "endowment_usd": 128853928,
+  "endowment_year": 2026,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/416035163/202642319349100514/full",
+  "website": "https://www.jeromefdn.org",
+  "note": "990-PF FMV total assets, FY May 2025-Apr 2026"
+ },
+ "Joan Mitchell Foundation": {
+  "endowment_usd": 707107113,
+  "endowment_year": 2025,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/113161054/202632859349101028/full",
+  "website": "https://www.joanmitchellfoundation.org",
+  "note": "990-PF FMV total assets, FY2025 (incl. artwork)"
+ },
+ "Helen Frankenthaler Foundation": {
+  "endowment_usd": 573564085,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/133244308/202513049349100306/full",
+  "website": "https://www.frankenthalerfoundation.org",
+  "note": "990-PF FMV total assets, FY2024 (incl. artwork)"
+ },
+ "Aviv Foundation": {
+  "endowment_usd": 11087625,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/474498674/202502529349100000/full",
+  "website": "https://avivfoundation.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Wilburforce Foundation": {
+  "endowment_usd": 153324043,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/943137894/202533189349103843/full",
+  "website": "https://wilburforce.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "J.M. Kaplan Fund": {
+  "endowment_usd": 143637527,
+  "endowment_year": 2024,
+  "endowment_source": "https://projects.propublica.org/nonprofits/organizations/136090286/202533179349101958/full",
+  "website": "https://jmkfund.org",
+  "note": "990-PF FMV total assets, FY2024"
+ },
+ "Omidyar Network": {
+  "endowment_usd": "",
+  "endowment_year": "",
+  "endowment_source": "",
+  "website": "https://omidyar.com",
+  "note": "LLC; no endowment figure"
+ }
+}

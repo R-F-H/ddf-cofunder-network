@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doris Duke Foundation · Co-Funder Network</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+  :root {
+    --bg: #0e0f12;
+    --fg: #e8e8ea;
+    --muted: #8a8d96;
+    --line: #2a2d34;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { text-align: center; padding: 18px 16px 6px; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .2px; }
+  header .sub { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  #legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
+    font-size: 12px; color: var(--muted); padding: 6px 16px; }
+  #legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 6px; vertical-align: -1px; }
+  #graph { position: relative; flex: 1; min-height: 360px; overflow: hidden; }
+  #svg { width: 100%; height: 100%; display: block; }
+  .link-ddf { stroke-opacity: .55; }
+  .link-co { stroke: #6b6e76; stroke-opacity: .35; stroke-width: .8; }
+  .node circle { stroke: var(--bg); stroke-width: 1.2; }
+  .node text { fill: rgba(255,255,255,.9); font-size: 11px; pointer-events: none;
+    paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+  /* --- D8: label hierarchy --- */
+  .node text.multi { font-weight: 700; font-size: 11.5px; }
+  .node text.single { font-weight: 300; font-size: 10px; fill-opacity: .68; }
+  .node text.center { font-weight: 700; font-size: 13px; }
+  /* --- D1: highlight + detail panel --- */
+  .node, line { transition: opacity .2s; }
+  .dim { opacity: .1; }
+  #panel { position: absolute; top: 0; right: 0; bottom: 0; width: 340px; max-width: 100%;
+    background: #15171c; border-left: 1px solid var(--line); padding: 18px 20px 24px;
+    overflow-y: auto; transform: translateX(100%); transition: transform .25s ease; }
+  #panel.open { transform: none; }
+  #panel .close { position: absolute; top: 10px; right: 12px; background: none; border: 0;
+    color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+  #panel h2 { margin: 0 28px 4px 0; font-size: 18px; font-weight: 600; }
+  #panel .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  #panel .meta { font-size: 13px; color: var(--muted); margin: 6px 0 14px; line-height: 1.45; }
+  #panel ul { list-style: none; padding: 0; margin: 0; }
+  #panel li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+  #panel li .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+  #panel li .sub { color: var(--muted); font-size: 12px; }
+  /* --- D2: clickability affordance --- */
+  .node { cursor: pointer; }
+  header .hint { margin-top: 6px; font-size: 12.5px; color: #b9bcc4; }
+  header .hint b { color: #fff; font-weight: 600; }
+  #tip { position: fixed; pointer-events: none; z-index: 10; max-width: 260px; padding: 9px 11px;
+    background: rgba(24,26,31,.97); border: 1px solid #343843; border-radius: 6px;
+    font-size: 12.5px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0;
+    transition: opacity .12s; }
+  #tip.show { opacity: 1; }
+  #tip .t { font-weight: 600; font-size: 13px; }
+  #tip .s { color: var(--muted); margin-top: 2px; }
+  /* --- D3: hover on DDF edges only; funder-funder links are inert --- */
+  .link-co { pointer-events: none; }
+  .link-hit { stroke: transparent; stroke-width: 12; cursor: pointer; }
+  .link-ddf.hover { stroke-opacity: 1; }
+  /* --- D4: program filter, year range, play --- */
+  #controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+    gap: 10px 22px; padding: 4px 16px 8px; font-size: 12.5px; color: var(--muted); }
+  #controls select, #controls button { font: inherit; color: var(--fg); background: #1b1e24;
+    border: 1px solid #343843; border-radius: 5px; padding: 5px 9px; }
+  #controls select { max-width: 290px; }
+  #controls button { cursor: pointer; }
+  #controls button:hover, #controls select:hover { border-color: #565b68; }
+  .years { display: flex; align-items: center; gap: 8px; }
+  .years b { color: var(--fg); font-weight: 600; min-width: 34px; text-align: center; }
+  .dual { position: relative; width: 190px; height: 22px; }
+  .dual .track { position: absolute; left: 0; right: 0; top: 10px; height: 3px; background: #343843; border-radius: 2px; }
+  .dual .fill { position: absolute; top: 10px; height: 3px; background: #8fc3ff; border-radius: 2px; }
+  .dual input { position: absolute; left: 0; top: 0; width: 100%; height: 22px; margin: 0;
+    background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+  .dual input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: #e8e8ea; border: 2px solid #0e0f12; cursor: grab; }
+  .dual input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%;
+    background: #e8e8ea; border: 2px solid #0e0f12; cursor: grab; }
+  #bigyear { position: absolute; left: 22px; top: 6px; font-size: 92px; font-weight: 700;
+    color: rgba(255,255,255,.16); pointer-events: none; letter-spacing: -2px; display: none; }
+  #bigyear.show { display: block; }
+  .out { opacity: .04 !important; pointer-events: none !important; }
+  #panel .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 10px 0 14px; }
+  #panel .facts dt { color: var(--muted); }
+  #panel .facts dd { margin: 0; }
+  #panel .note { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0 0 14px; }
+  #panel a { color: #8fc3ff; }
+  #panel h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+    font-weight: 600; margin: 16px 0 4px; }
+  /* --- D5: list buttons, cross-linked views, back --- */
+  .counts { position: absolute; top: 10px; right: 14px; display: flex; gap: 8px; transition: right .25s ease; z-index: 2; }
+  #panel.open ~ .counts { right: 354px; }
+  .counts button { font: inherit; font-size: 12.5px; color: var(--fg); background: rgba(27,30,36,.9);
+    border: 1px solid #343843; border-radius: 16px; padding: 6px 12px; cursor: pointer; }
+  .counts button:hover, .counts button.on { border-color: #8fc3ff; color: #fff; }
+  .counts b { font-weight: 700; }
+  #panel .back { background: none; border: 0; color: #8fc3ff; font: inherit; font-size: 12.5px;
+    padding: 0 0 10px; cursor: pointer; display: block; text-align: left; }
+  #panel .back:hover { text-decoration: underline; }
+  #panel li.link { cursor: pointer; display: flex; align-items: baseline; gap: 8px; }
+  #panel li.link:hover { background: #1c1f26; }
+  #panel li.link .grow { flex: 1; }
+  #panel li.link .n { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  #panel li.link .chev { color: #8fc3ff; }
+  #panel li.grp { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; padding-top: 14px; border-top: 0; }
+  /* --- D6: funder card facts --- */
+  #panel .endow { font-size: 13px; margin: 8px 0 2px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  #panel .endow .lbl { color: var(--muted); }
+  #panel .endow .yr { color: var(--muted); font-size: 12px; }
+  #panel .count { font-size: 14px; margin: 8px 0 2px; }
+  #panel .count b { font-size: 20px; font-weight: 700; margin-right: 2px; }
+  /* --- D7: hollow dots for unknown endowment; rings on highlighted nodes --- */
+  .node.noendow circle.dot { fill: rgba(14,15,18,.65); stroke-width: 1.3; stroke-opacity: .6; }
+  .node .ring { fill: none; stroke: #fff; stroke-opacity: 0; stroke-width: 1.2; pointer-events: none; }
+  .node.lit .ring { stroke-opacity: .55; }
+  .node.focus .ring { stroke-opacity: 1; stroke-width: 2.2; }
+  #legend .hollow { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px;
+    vertical-align: -1px; border: 1.3px solid rgba(232,232,234,.55); }
+  /* --- D11: legend on its own line; collapsible About this data --- */
+  #legend { width: 100%; }
+  #about { max-width: 760px; margin: 0 auto 4px; padding: 0 16px; font-size: 12.5px; color: #b9bcc4; text-align: left; }
+  #about summary { cursor: pointer; text-align: center; color: var(--muted); list-style: none; padding: 2px 0 6px; }
+  #about summary::-webkit-details-marker { display: none; }
+  #about summary::before { content: "▸ "; }
+  #about[open] summary::before { content: "▾ "; }
+  #about summary:hover { color: var(--fg); }
+  #about .body { background: #15171c; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+    max-height: 46vh; overflow-y: auto; line-height: 1.5; }
+  #about h4 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  #about ul { margin: 0; padding-left: 18px; }
+  #about a { color: #8fc3ff; }
+  /* --- Self-review (Claude-initiated) --- */
+  /* SR1: bottom sheet on phones */
+  @media (max-width: 640px) {
+    #panel { top: auto; left: 0; right: 0; width: 100%; height: 58%; border-left: 0;
+      border-top: 1px solid #343843; border-radius: 14px 14px 0 0; transform: translateY(105%);
+      padding-top: 22px; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+    #panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px;
+      margin-left: -19px; border-radius: 2px; background: #3d414c; }
+    #panel.open ~ .counts { right: 10px; }
+    .counts { top: 8px; right: 10px; }
+    .counts button { padding: 6px 10px; font-size: 12px; }
+  }
+  /* SR2: compact header on phones */
+  @media (max-width: 640px) {
+    header { padding: 10px 12px 2px; }
+    header h1 { font-size: 17px; }
+    header .sub { display: none; }
+    header .hint { font-size: 12px; margin-top: 4px; }
+    #legend { gap: 4px 10px; font-size: 11px; padding: 4px 10px; }
+    #controls { gap: 6px 10px; padding: 2px 10px 6px; font-size: 12px; }
+    #controls label { display: flex; align-items: center; gap: 6px; width: 100%; }
+    #controls select { flex: 1; min-width: 0; width: 100%; max-width: none; }
+    .dual { width: 120px; }
+    #bigyear { font-size: 60px; left: 12px; }
+  }
+  /* SR5: encoding key in the legend */
+  #legend .key { display: inline-flex; align-items: center; gap: 5px; }
+  #legend .key svg { overflow: visible; }
+  #tip .cta { margin-top: 6px; color: #8fc3ff; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Doris Duke Foundation · Co-Funder Network</h1>
+  <div class="sub">Foundations that pool money with DDF in multi-funder grant programs</div>
+  <div class="hint" id="hint"><b>Click any circle</b> to see that funder's programs and co-funders · scroll to zoom · drag to pan</div>
+</header>
+<div id="tip" role="tooltip"></div>
+<div id="legend" role="list" aria-label="Legend"></div>
+<details id="about">
+  <summary>About this data</summary>
+  <div class="body">
+    <h4>What's shown</h4>
+    <p>Each circle is a funder that pooled money with the Doris Duke Foundation (DDF) in at least one multi-funder grant program. Circle area is the funder's endowment (total assets at fair market value from its latest IRS Form 990-PF on ProPublica Nonprofit Explorer, mostly 2024). Color is the DDF program area the funder shares most programs in. A colored line to DDF is drawn for every co-funder; its width is the combined published size of the pools they share, not what either funder gave. Thin gray lines join funders that co-fund the same program.</p>
+    <h4>Sources</h4>
+    <ul id="about-sources"></ul>
+    <h4>Caveats</h4>
+    <ul>
+      <li>Most pooled programs don't publish who gave how much, so DDF's share is shown only where a source states it (4 of 16 programs).</li>
+      <li>Some totals are lower bounds or goals, not money raised: National Dance Project and the Catalyst Fund ("more than"), the COVID-19 clinical-scientist fund (one $12.1M award round), Appalachian Landscapes ($18M goal), Artists Make Technology ($6.5M committed toward $11M).</li>
+      <li>Funder lists come from public announcements and can be partial (Artist Relief lists seed and match funders only; the NYC COVID-19 fund later drew ~1,300 more donors).</li>
+      <li>"Year" is when the program launched or when DDF joined it. Endowment years vary from 2024 to 2026 (fiscal years differ).</li>
+      <li>Older sources say "Doris Duke Charitable Foundation", the name before 2023; it is merged into DDF here, as is the Doris Duke Foundation for Islamic Art.</li>
+      <li>Two programs have no DDF program area on dorisduke.org and are shown as "No DDF program area".</li>
+    </ul>
+    <h4>Confidence</h4>
+    <ul>
+      <li><b>High</b> — name, year, total and funders confirmed on an official or primary page.</li>
+      <li><b>Medium</b> — some fields inferred or from secondary sources (see each program's card).</li>
+      <li><b>Unverified:</b> Hilton and Aviv as Think of Us funders (seen only in a search snippet); Doris Duke Foundation's IRS filer match (EIN 82-3691183); program areas marked "inferred" in program cards.</li>
+    </ul>
+    <p id="about-built"></p>
+  </div>
+</details>
+<div id="controls">
+  <label>Program <select id="prog" aria-label="Choose a program"></select></label>
+  <div class="years" aria-label="Year range">Years <b id="ylo"></b>
+    <div class="dual"><div class="track"></div><div class="fill"></div>
+      <input type="range" id="lo" aria-label="From year"><input type="range" id="hi" aria-label="To year"></div>
+    <b id="yhi"></b></div>
+  <button id="play" aria-label="Play timeline">▶ Play</button>
+  <button id="reset" aria-label="Reset all highlights, filters and panels">↺ Reset</button>
+</div>
+<div id="graph"><svg id="svg"></svg><div id="bigyear" aria-hidden="true"></div>
+  <aside id="panel" aria-live="polite"><button class="close" aria-label="Close panel">×</button><div id="panel-body"></div></aside>
+  <div class="counts"><button id="btn-funders" aria-label="List all funders"></button><button id="btn-programs" aria-label="List all programs"></button></div>
+</div>
+
+<script>
+const DATA = /*DATA-START*/{"programs": [{"id": "p0", "name": "Humanity AI", "area": "", "year": 2025, "total": 500000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Ford Foundation", "Lumina Foundation", "Kapor Foundation", "John D. and Catherine T. MacArthur Foundation", "Andrew W. Mellon Foundation", "Mozilla Foundation", "Omidyar Network", "David and Lucile Packard Foundation", "Siegel Family Endowment"], "source": "https://www.macfound.org/press/press-releases/humanity-ai-commits-500-million-to-build-a-people-centered-future-for-ai", "confidence": "high", "note": "Ten founding partners; $500M over five years incl. aligned grants and a pooled fund at Rockefeller Philanthropy Advisors (Oct 2025). No DDF program area found on dorisduke.org, so area is blank. DDF share not disclosed."}, {"id": "p1", "name": "Artists Make Technology", "area": "Arts", "year": 2026, "total": 6500000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Mozilla Foundation", "William and Flora Hewlett Foundation", "Ford Foundation"], "source": "https://www.dorisduke.org/news/doris-duke-foundation-and-mozilla-foundation-announce-usd6-5m-commitment-to-ensure-performing-artists-are-at-the-center-of-technology-innovation", "confidence": "medium", "note": "$6.5M committed toward an $11M three-year goal (Jan 2026). Total uses committed money, not the goal. Arts area inferred from performing-arts focus."}, {"id": "p2", "name": "Mosaic Network and Fund", "area": "Arts", "year": 2018, "total": null, "ddfShare": null, "funders": ["Doris Duke Foundation", "Altman Foundation", "Andrew W. Mellon Foundation", "Lily Auchincloss Foundation", "Ford Foundation", "Miranda Family Fund", "Bloomberg Philanthropies", "Howard Gilman Foundation", "New York Community Trust", "Booth Ferris Foundation", "Mertz Gilmore Foundation", "Rockefeller Brothers Fund", "Joseph and Joan Cullman Foundation for the Arts", "Grantmakers in the Arts", "David Rockefeller Fund", "Nathan Cummings Foundation", "Harman Family Foundation", "MacKenzie Scott and Dan Jewett", "Deutsche Bank Americas Foundation", "Jerome Foundation", "Stavros Niarchos Foundation", "Jean and Louis Dreyfus Foundation", "Lambent Foundation", "Surdna Foundation", "Pierre and Tana Matisse Foundation", "Laurie M. Tisch Illumination Fund"], "source": "https://thenytrust.org/collaborative-fund/mosaic-network-and-fund", "confidence": "medium", "note": "Collaborative fund at The New York Community Trust, founded 2018, activities currently 'on pause'. No fund total published; first round was $4.5M (2020). Source lists both Doris Duke Foundation and its affiliate Doris Duke Foundation for Islamic Art; both are merged into the DDF node. Arts area inferred."}, {"id": "p3", "name": "Artist Relief", "area": "Arts", "year": 2020, "total": 25000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Andrew W. Mellon Foundation", "7|G Foundation", "Adolph and Esther Gottlieb Foundation", "Amazon Literary Partnership", "Andy Warhol Foundation for the Visual Arts", "Arison Arts Foundation", "Emily Hall Tremaine Foundation", "Ford Foundation", "Helen Frankenthaler Foundation", "Jerome Foundation", "Joan Mitchell Foundation", "John S. and James L. Knight Foundation", "Kraus Family Foundation", "LeRoy Neiman and Janet Byrne Neiman Foundation", "Metabolic Studio", "Mike Kelley Foundation for the Arts", "Open Society Foundations", "Pritzker Pucker Family Foundation", "Richard Salomon Family Foundation", "Robert Rauschenberg Foundation", "Sue Hostetler and Beau Wrigley Family Foundation", "Teiger Foundation", "Wallace Foundation", "Willem de Kooning Foundation", "Lily Auchincloss Foundation", "DeWitt Stern", "Imperfect Family Foundation", "Kinkade Family Foundation", "Carolee Schneemann Foundation", "Lenore G. Tawney Foundation"], "source": "https://www.artistrelief.org/about", "confidence": "high", "note": "Launched Apr 2020 at $10M ($5M Mellon seed + $5M match); artistrelief.org says it raised $25M. Funder list = 2020 seed/match and 2021 lead/match funders, not every donor. Source lists DDF under its former name, Doris Duke Charitable Foundation."}, {"id": "p4", "name": "MAP Fund", "area": "Arts", "year": 2008, "total": null, "ddfShare": 21800000, "funders": ["Doris Duke Foundation", "Andrew W. Mellon Foundation", "Rockefeller Foundation"], "source": "https://mapfund.org/about/history", "confidence": "high", "note": "Founded by the Rockefeller Foundation in 1988; DDF was primary funder 2008-2024 ($21.8M); Mellon gave $6.8M 2010-2024. Year = when DDF joined. Total blank: source says only 'nearly $40 million' awarded over 35 years. Regranting program rather than a pooled coalition."}, {"id": "p5", "name": "National Dance Project", "area": "Arts", "year": 1999, "total": 51400000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Andrew W. Mellon Foundation", "Aliad Fund at the Boston Foundation"], "source": "https://www.nefa.org/node/787", "confidence": "medium", "note": "Run by NEFA since 1996 (NEA launch support); DDF funding since 1999 (year = DDF joined). Total = NEFA's 2024 lifetime figure ('more than $51.4 million'; the program page says 'more than $38.5 million'), a lower bound across all funders. Historical funders (NEA, Knight, Philip Morris) omitted. Mellon ending support after 2025."}, {"id": "p6", "name": "Ford Foundation-DDF Technology Infrastructure Grants", "area": "Arts", "year": 2026, "total": 4000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Ford Foundation"], "source": "https://www.dorisduke.org/news/doris-duke-foundation-announces-new-grants-supporting-technology-infrastructure-in-the-performing-arts", "confidence": "high", "note": "Announced July 2026: 'more than $4 million over 5 years' (lower bound). No formal program name; no split between the two foundations stated."}, {"id": "p7", "name": "OPT-In for Families", "area": "Child Well-being", "year": 2024, "total": 33000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Duke Endowment", "Aviv Foundation"], "source": "https://dorisduke.org/news/doris-duke-foundation-launches-new-opt-in-for-families-initiative-to-refocus-the-child-welfare-system-on-prevention", "confidence": "high", "note": "Opportunities for Prevention & Transformation; three-year, $33M initiative announced Mar 2024 with four sites. DDF share not stated."}, {"id": "p8", "name": "Think of Us (Audacious Project)", "area": "Child Well-being", "year": 2023, "total": 47500000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Annie E. Casey Foundation", "Conrad N. Hilton Foundation", "Aviv Foundation"], "source": "https://www.philanthropy.com/news/foster-care-veteran-gets-47-5-million-from-audacious-project-to-redesign-child-welfare-system/", "confidence": "medium", "note": "$47.5M over five years via The Audacious Project (Apr 2023). Casey and DDF confirmed on the Chronicle page; Hilton and Aviv seen only in a search snippet (UNVERIFIED). Area inferred from child-welfare subject."}, {"id": "p9", "name": "Tribal Nations Conservation Pledge", "area": "Environment", "year": 2023, "total": 102500000, "ddfShare": 32000000, "funders": ["Doris Duke Foundation", "Alaska Conservation Foundation", "Christensen Fund", "Decolonizing Wealth Project", "Gordon and Betty Moore Foundation", "Grousemont Foundation", "J.M. Kaplan Fund", "David and Lucile Packard Foundation", "Resources Legacy Fund", "Re:wild", "Walton Family Foundation", "Water Foundation", "Wilburforce Foundation", "William and Flora Hewlett Foundation", "Wyss Foundation"], "source": "https://www.dorisduke.org/news/doris-duke-foundation-and-partners-announce-over-100-million-for-tribal-led-conservation", "confidence": "high", "note": "15 signers, $102.5M (Mar 2023). DDF share 'about a third' ($32M, approximate). The DDF page spells it 'Tribal National Conservation Pledge' and names only DDF plus '14 other philanthropies'; the 15 signer names and the 'Nations' spelling come from the Chronicle of Philanthropy and Wyss Foundation pages (other_source_urls). Convened by Native Americans in Philanthropy and Biodiversity Funders Group (not counted as funders)."}, {"id": "p10", "name": "Landscape Conservation Catalyst Fund", "area": "Environment", "year": 2019, "total": 2000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "William and Flora Hewlett Foundation"], "source": "https://largelandscapes.org/news/catalyst-fund-2024", "confidence": "medium", "note": "The seed-list 'Catalyst Fund' resolved to the Network for Landscape Conservation's Catalyst Fund (no DDF Medical Research 'Catalyst Fund' found). Total = 'more than $2 million' across 6 cycles (lower bound). Environment area is our mapping."}, {"id": "p11", "name": "Appalachian Landscapes Protection Fund", "area": "Environment", "year": 2021, "total": 18000000, "ddfShare": 6000000, "funders": ["Doris Duke Foundation", "Richard King Mellon Foundation", "Lyndhurst Foundation", "Tucker Foundation", "Riverview Foundation", "William Penn Foundation", "Jane's Trust"], "source": "https://www.restore.org/maineenvironews/2021/3/8/initiative-hopes-to-preserve-more-forestland-in-northern-new-england", "confidence": "medium", "note": "Open Space Institute fund. DDF $6M toward an $18M goal (Mar 2021); total is a target, not money raised. Other funders from the 2022 expansion article."}, {"id": "p12", "name": "Collective to Strengthen Pathways for Health Research", "area": "Medical Research", "year": 2024, "total": null, "ddfShare": null, "funders": ["Doris Duke Foundation", "American Cancer Society", "American Heart Association", "Burroughs Wellcome Fund", "Dana Foundation", "Donaghue Foundation", "Robertson Foundation", "Susan G. Komen"], "source": "https://dana.org/article/philanthropic-collective-aims-to-improve-disease-prevention-and-care/", "confidence": "medium", "note": "Eight named funders 'plus additional philanthropic partners' (Sept 2024). Year inferred from 'newly launched'. No dollar figures published."}, {"id": "p13", "name": "COVID-19 Fund to Retain Clinical Scientists", "area": "Medical Research", "year": 2021, "total": 12100000, "ddfShare": null, "funders": ["Doris Duke Foundation", "American Heart Association", "Burroughs Wellcome Fund", "John Templeton Foundation", "Rita Allen Foundation", "Walder Foundation"], "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9711869", "confidence": "medium", "note": "$12.1M = the funders' October 2021 awards to 22 medical schools; the source calls it 'an additional $12.1 million', so treat it as a lower bound, not the program's full total. Institutional matching funds not counted. DDF share not stated. AFAR and Rachleff Foundation are sometimes named but were NOT confirmed and are excluded."}, {"id": "p14", "name": "NYC COVID-19 Response & Impact Fund", "area": "", "year": 2020, "total": 75000000, "ddfShare": null, "funders": ["Doris Duke Foundation", "Bloomberg Philanthropies", "Carnegie Corporation of New York", "Ford Foundation", "Joan Ganz Cooney and Holly Peterson Fund", "Kenneth C. Griffin Charitable Fund", "JPB Foundation", "Estée Lauder Companies Charitable Foundation", "Andrew W. Mellon Foundation", "New York Community Trust", "Jennifer and Jonathan Allan Soros", "Jon Stryker and Slobodan Randjelović", "Charles H. Revson Foundation", "Robin Hood", "Rockefeller Brothers Fund", "Laurie M. Tisch Illumination Fund", "UJA-Federation of New York", "Wells Fargo Foundation"], "source": "https://carnegie.org/article/nyc-covid-19-response-impact-fund-launched-to-support-new-york-city-nonprofit-organizations/", "confidence": "high", "note": "18 founding funders, $75M initial pool (Mar 2020); grew to $110M+ with ~1,300 more donors. Total = initial founding pool. Emergency response; no DDF program area, so area is blank."}, {"id": "p15", "name": "Jazz Road", "area": "Arts", "year": 2018, "total": null, "ddfShare": 3500000, "funders": ["Doris Duke Foundation", "Andrew W. Mellon Foundation"], "source": "https://giarts.org/node/6372", "confidence": "medium", "note": "South Arts regranting program. DDF $3.5M lead grant (Dec 2018); Mellon $2M (May 2018). Total left blank: no published pool figure."}], "funders": [{"name": "7|G Foundation", "short": "7|G Foundation", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Adolph and Esther Gottlieb Foundation", "short": "Adolph and Esther Gottlieb", "endowment": null, "endowmentYear": null, "website": "https://www.gottliebfoundation.org", "endowmentSource": ""}, {"name": "Alaska Conservation Foundation", "short": "Alaska Conservation", "endowment": null, "endowmentYear": null, "website": "https://alaskaconservation.org", "endowmentSource": ""}, {"name": "Aliad Fund at the Boston Foundation", "short": "Aliad Fund", "endowment": null, "endowmentYear": null, "website": "https://www.tbf.org", "endowmentSource": ""}, {"name": "Altman Foundation", "short": "Altman", "endowment": 286541001, "endowmentYear": 2024, "website": "https://www.altmanfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/131623879/202513169349103621/full"}, {"name": "Amazon Literary Partnership", "short": "Amazon Literary Partnership", "endowment": null, "endowmentYear": null, "website": "https://www.aboutamazon.com/news/tag/amazon-literary-partnership", "endowmentSource": ""}, {"name": "American Cancer Society", "short": "American Cancer Society", "endowment": null, "endowmentYear": null, "website": "https://www.cancer.org", "endowmentSource": ""}, {"name": "American Heart Association", "short": "American Heart Assoc.", "endowment": null, "endowmentYear": null, "website": "https://www.heart.org", "endowmentSource": ""}, {"name": "Andrew W. Mellon Foundation", "short": "Mellon", "endowment": 7894931360, "endowmentYear": 2024, "website": "https://www.mellon.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/131879954.json"}, {"name": "Andy Warhol Foundation for the Visual Arts", "short": "Warhol Foundation", "endowment": 401898262, "endowmentYear": 2024, "website": "https://warholfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/133410749.json"}, {"name": "Annie E. Casey Foundation", "short": "Annie E. Casey", "endowment": 3468447673, "endowmentYear": 2024, "website": "https://www.aecf.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/521951681.json"}, {"name": "Arison Arts Foundation", "short": "Arison Arts", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Aviv Foundation", "short": "Aviv", "endowment": 11087625, "endowmentYear": 2024, "website": "https://avivfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/474498674/202502529349100000/full"}, {"name": "Bloomberg Philanthropies", "short": "Bloomberg Philanthropies", "endowment": null, "endowmentYear": null, "website": "https://www.bloomberg.org", "endowmentSource": ""}, {"name": "Booth Ferris Foundation", "short": "Booth Ferris", "endowment": null, "endowmentYear": null, "website": "https://www.jpmorgan.com/solutions/private-bank/foundations/boothferris", "endowmentSource": ""}, {"name": "Burroughs Wellcome Fund", "short": "Burroughs Wellcome Fund", "endowment": 885672359, "endowmentYear": 2025, "website": "https://www.bwfund.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/237225395/202621979349100912/full"}, {"name": "Carnegie Corporation of New York", "short": "Carnegie Corp.", "endowment": 4536407530, "endowmentYear": 2024, "website": "https://www.carnegie.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/131628151.json"}, {"name": "Carolee Schneemann Foundation", "short": "Carolee Schneemann", "endowment": null, "endowmentYear": null, "website": "https://schneemannfoundation.org", "endowmentSource": ""}, {"name": "Charles H. Revson Foundation", "short": "Revson", "endowment": 204898852, "endowmentYear": 2024, "website": "https://revsonfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/136126105/202543169349102319/full"}, {"name": "Christensen Fund", "short": "Christensen Fund", "endowment": 354475645, "endowmentYear": 2024, "website": "https://www.christensenfund.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/946055879/202513149349102576/full"}, {"name": "Conrad N. Hilton Foundation", "short": "Hilton", "endowment": 7362883680, "endowmentYear": 2024, "website": "https://www.hiltonfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/943100217.json"}, {"name": "Dana Foundation", "short": "Dana", "endowment": null, "endowmentYear": null, "website": "https://dana.org", "endowmentSource": ""}, {"name": "David Rockefeller Fund", "short": "David Rockefeller Fund", "endowment": null, "endowmentYear": null, "website": "https://www.drfund.org", "endowmentSource": ""}, {"name": "David and Lucile Packard Foundation", "short": "Packard", "endowment": 8547237871, "endowmentYear": 2024, "website": "https://www.packard.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/942278431.json"}, {"name": "DeWitt Stern", "short": "DeWitt Stern", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Decolonizing Wealth Project", "short": "Decolonizing Wealth Project", "endowment": null, "endowmentYear": null, "website": "https://decolonizingwealth.com", "endowmentSource": ""}, {"name": "Deutsche Bank Americas Foundation", "short": "Deutsche Bank Americas", "endowment": null, "endowmentYear": null, "website": "https://country.db.com/usa/responsibility/grant-guidelines", "endowmentSource": ""}, {"name": "Donaghue Foundation", "short": "Donaghue", "endowment": null, "endowmentYear": null, "website": "https://donaghue.org", "endowmentSource": ""}, {"name": "Doris Duke Foundation", "short": "Doris Duke Foundation", "endowment": 2220057787, "endowmentYear": 2024, "website": "https://www.dorisduke.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/823691183.json"}, {"name": "Duke Endowment", "short": "Duke Endowment", "endowment": 5020065655, "endowmentYear": 2024, "website": "https://www.dukeendowment.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/560529965.json"}, {"name": "Emily Hall Tremaine Foundation", "short": "Emily Hall Tremaine", "endowment": null, "endowmentYear": null, "website": "https://www.tremainefoundation.org", "endowmentSource": ""}, {"name": "Estée Lauder Companies Charitable Foundation", "short": "Estée Lauder Cos.", "endowment": null, "endowmentYear": null, "website": "https://www.elcompanies.com/our-impact/social/social-investments", "endowmentSource": ""}, {"name": "Ford Foundation", "short": "Ford", "endowment": 17482000476, "endowmentYear": 2024, "website": "https://www.fordfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/131684331.json"}, {"name": "Gordon and Betty Moore Foundation", "short": "Moore", "endowment": 11522694235, "endowmentYear": 2024, "website": "https://www.moore.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/943397785.json"}, {"name": "Grantmakers in the Arts", "short": "Grantmakers in the Arts", "endowment": null, "endowmentYear": null, "website": "https://www.giarts.org", "endowmentSource": ""}, {"name": "Grousemont Foundation", "short": "Grousemont", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Harman Family Foundation", "short": "Harman FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Helen Frankenthaler Foundation", "short": "Helen Frankenthaler", "endowment": 573564085, "endowmentYear": 2024, "website": "https://www.frankenthalerfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/133244308/202513049349100306/full"}, {"name": "Howard Gilman Foundation", "short": "Howard Gilman", "endowment": 630112052, "endowmentYear": 2024, "website": "https://howardgilmanfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/133097486/202533099349100138/full"}, {"name": "Imperfect Family Foundation", "short": "Imperfect FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "J.M. Kaplan Fund", "short": "J.M. Kaplan Fund", "endowment": 143637527, "endowmentYear": 2024, "website": "https://jmkfund.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/136090286/202533179349101958/full"}, {"name": "JPB Foundation", "short": "JPB", "endowment": 4069471666, "endowmentYear": 2024, "website": "https://www.freedomtogether.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/900747216/202513219349101966/full"}, {"name": "Jane's Trust", "short": "Jane's Trust", "endowment": null, "endowmentYear": null, "website": "https://www.hembar.com/janes-trust-foundation", "endowmentSource": ""}, {"name": "Jean and Louis Dreyfus Foundation", "short": "Jean and Louis Dreyfus", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Jennifer and Jonathan Allan Soros", "short": "J. & J. A. Soros", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Jerome Foundation", "short": "Jerome", "endowment": 128853928, "endowmentYear": 2026, "website": "https://www.jeromefdn.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/416035163/202642319349100514/full"}, {"name": "Joan Ganz Cooney and Holly Peterson Fund", "short": "Cooney & Peterson Fund", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Joan Mitchell Foundation", "short": "Joan Mitchell", "endowment": 707107113, "endowmentYear": 2025, "website": "https://www.joanmitchellfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/113161054/202632859349101028/full"}, {"name": "John D. and Catherine T. MacArthur Foundation", "short": "MacArthur", "endowment": 9311570852, "endowmentYear": 2024, "website": "https://www.macfound.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/237093598.json"}, {"name": "John S. and James L. Knight Foundation", "short": "Knight", "endowment": 2533415674, "endowmentYear": 2024, "website": "https://knightfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/650464177.json"}, {"name": "John Templeton Foundation", "short": "Templeton", "endowment": 3599488250, "endowmentYear": 2024, "website": "https://www.templeton.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/621322826/202533009349100608/full"}, {"name": "Jon Stryker and Slobodan Randjelović", "short": "Stryker & Randjelović", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Joseph and Joan Cullman Foundation for the Arts", "short": "Cullman Foundation", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Kapor Foundation", "short": "Kapor", "endowment": 115527306, "endowmentYear": 2024, "website": "https://kaporfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/943330604/202543189349103969/full"}, {"name": "Kenneth C. Griffin Charitable Fund", "short": "Griffin Charitable Fund", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Kinkade Family Foundation", "short": "Kinkade FF", "endowment": null, "endowmentYear": null, "website": "https://kinkadefamilyfoundation.org", "endowmentSource": ""}, {"name": "Kraus Family Foundation", "short": "Kraus FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Lambent Foundation", "short": "Lambent", "endowment": null, "endowmentYear": null, "website": "https://lambentfoundation.org", "endowmentSource": ""}, {"name": "Laurie M. Tisch Illumination Fund", "short": "Tisch Illumination Fund", "endowment": null, "endowmentYear": null, "website": "https://thelmtif.org", "endowmentSource": ""}, {"name": "LeRoy Neiman and Janet Byrne Neiman Foundation", "short": "Neiman Foundation", "endowment": null, "endowmentYear": null, "website": "https://leroyneimanfoundation.org", "endowmentSource": ""}, {"name": "Lenore G. Tawney Foundation", "short": "Lenore G. Tawney", "endowment": null, "endowmentYear": null, "website": "https://lenoretawney.org", "endowmentSource": ""}, {"name": "Lily Auchincloss Foundation", "short": "Lily Auchincloss", "endowment": null, "endowmentYear": null, "website": "https://lilynyc.org", "endowmentSource": ""}, {"name": "Lumina Foundation", "short": "Lumina", "endowment": 1544151334, "endowmentYear": 2024, "website": "https://www.luminafoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/351813228/202533219349105458/full"}, {"name": "Lyndhurst Foundation", "short": "Lyndhurst", "endowment": null, "endowmentYear": null, "website": "https://lyndhurstfoundation.org", "endowmentSource": ""}, {"name": "MacKenzie Scott and Dan Jewett", "short": "Scott & Jewett", "endowment": null, "endowmentYear": null, "website": "https://yieldgiving.com", "endowmentSource": ""}, {"name": "Mertz Gilmore Foundation", "short": "Mertz Gilmore", "endowment": null, "endowmentYear": null, "website": "https://www.mertzgilmore.org", "endowmentSource": ""}, {"name": "Metabolic Studio", "short": "Metabolic Studio", "endowment": null, "endowmentYear": null, "website": "https://metabolicstudio.org", "endowmentSource": ""}, {"name": "Mike Kelley Foundation for the Arts", "short": "Mike Kelley Foundation", "endowment": null, "endowmentYear": null, "website": "https://mikekelleyfoundation.org", "endowmentSource": ""}, {"name": "Miranda Family Fund", "short": "Miranda Family Fund", "endowment": null, "endowmentYear": null, "website": "https://hispanicfederation.org/miranda-family-fund", "endowmentSource": ""}, {"name": "Mozilla Foundation", "short": "Mozilla", "endowment": 123347649, "endowmentYear": 2024, "website": "https://www.mozillafoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/200097189"}, {"name": "Nathan Cummings Foundation", "short": "Nathan Cummings", "endowment": 482551138, "endowmentYear": 2024, "website": "https://nathancummings.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/237093201/202543169349101824/full"}, {"name": "New York Community Trust", "short": "NY Community Trust", "endowment": 3517968264, "endowmentYear": 2024, "website": "https://thenytrust.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/133062214"}, {"name": "Omidyar Network", "short": "Omidyar Network", "endowment": null, "endowmentYear": null, "website": "https://omidyar.com", "endowmentSource": ""}, {"name": "Open Society Foundations", "short": "Open Society", "endowment": 10843807551, "endowmentYear": 2024, "website": "https://www.opensocietyfoundations.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/263753801.json"}, {"name": "Pierre and Tana Matisse Foundation", "short": "Pierre and Tana Matisse", "endowment": null, "endowmentYear": null, "website": "https://matissefoundation.org", "endowmentSource": ""}, {"name": "Pritzker Pucker Family Foundation", "short": "Pritzker Pucker FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Re:wild", "short": "Re:wild", "endowment": null, "endowmentYear": null, "website": "https://www.rewild.org", "endowmentSource": ""}, {"name": "Resources Legacy Fund", "short": "Resources Legacy Fund", "endowment": null, "endowmentYear": null, "website": "https://resourceslegacyfund.org", "endowmentSource": ""}, {"name": "Richard King Mellon Foundation", "short": "Richard King Mellon", "endowment": 3464902651, "endowmentYear": 2024, "website": "https://www.rkmf.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/251127705/202503179349103185/full"}, {"name": "Richard Salomon Family Foundation", "short": "Richard Salomon FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Rita Allen Foundation", "short": "Rita Allen", "endowment": 212326622, "endowmentYear": 2025, "website": "https://ritaallen.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/136116429/202602959349100425/full"}, {"name": "Riverview Foundation", "short": "Riverview", "endowment": null, "endowmentYear": null, "website": "https://riverviewfdn.org", "endowmentSource": ""}, {"name": "Robert Rauschenberg Foundation", "short": "Robert Rauschenberg", "endowment": 521728007, "endowmentYear": 2024, "website": "https://www.rauschenbergfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/650200989.json"}, {"name": "Robertson Foundation", "short": "Robertson", "endowment": 507192027, "endowmentYear": 2024, "website": "https://www.robertsonfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/137068398/202503219349104680/full"}, {"name": "Robin Hood", "short": "Robin Hood", "endowment": null, "endowmentYear": null, "website": "https://robinhood.org", "endowmentSource": ""}, {"name": "Rockefeller Brothers Fund", "short": "Rockefeller Brothers Fund", "endowment": 1418990015, "endowmentYear": 2024, "website": "https://www.rbf.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/131760106.json"}, {"name": "Rockefeller Foundation", "short": "Rockefeller Foundation", "endowment": 6401585166, "endowmentYear": 2024, "website": "https://www.rockefellerfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/131659629.json"}, {"name": "Siegel Family Endowment", "short": "Siegel Family Endowment", "endowment": 568077763, "endowmentYear": 2024, "website": "https://www.siegelendowment.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/451742989/202523219349105072/full"}, {"name": "Stavros Niarchos Foundation", "short": "Stavros Niarchos", "endowment": null, "endowmentYear": null, "website": "https://www.snf.org/", "endowmentSource": ""}, {"name": "Sue Hostetler and Beau Wrigley Family Foundation", "short": "Hostetler & Wrigley FF", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "Surdna Foundation", "short": "Surdna", "endowment": 1231171978, "endowmentYear": 2025, "website": "https://surdna.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/136108163/202601359349100805/full"}, {"name": "Susan G. Komen", "short": "Susan G. Komen", "endowment": null, "endowmentYear": null, "website": "https://www.komen.org", "endowmentSource": ""}, {"name": "Teiger Foundation", "short": "Teiger", "endowment": null, "endowmentYear": null, "website": "https://teigerfoundation.org", "endowmentSource": ""}, {"name": "Tucker Foundation", "short": "Tucker", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "UJA-Federation of New York", "short": "UJA-Federation NY", "endowment": null, "endowmentYear": null, "website": "https://ujafedny.org", "endowmentSource": ""}, {"name": "Walder Foundation", "short": "Walder", "endowment": null, "endowmentYear": null, "website": "https://www.walderfoundation.org", "endowmentSource": ""}, {"name": "Wallace Foundation", "short": "Wallace", "endowment": 1756582199, "endowmentYear": 2024, "website": "https://wallacefoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/136183757.json"}, {"name": "Walton Family Foundation", "short": "Walton Family", "endowment": 8646248583, "endowmentYear": 2024, "website": "https://www.waltonfamilyfoundation.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/133441466.json"}, {"name": "Water Foundation", "short": "Water", "endowment": null, "endowmentYear": null, "website": "https://waterfdn.org", "endowmentSource": ""}, {"name": "Wells Fargo Foundation", "short": "Wells Fargo Fdn.", "endowment": null, "endowmentYear": null, "website": "https://www.wellsfargo.com/about/responsibility-and-impact/community-giving/", "endowmentSource": ""}, {"name": "Wilburforce Foundation", "short": "Wilburforce", "endowment": 153324043, "endowmentYear": 2024, "website": "https://wilburforce.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/943137894/202533189349103843/full"}, {"name": "Willem de Kooning Foundation", "short": "Willem de Kooning", "endowment": null, "endowmentYear": null, "website": "", "endowmentSource": ""}, {"name": "William Penn Foundation", "short": "William Penn", "endowment": 3435225624, "endowmentYear": 2024, "website": "https://williampennfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/231503488/202543189349102354/full"}, {"name": "William and Flora Hewlett Foundation", "short": "Hewlett", "endowment": 14202751280, "endowmentYear": 2024, "website": "https://hewlett.org/", "endowmentSource": "https://projects.propublica.org/nonprofits/api/v2/organizations/941655673.json"}, {"name": "Wyss Foundation", "short": "Wyss", "endowment": 2415291562, "endowmentYear": 2024, "website": "https://www.wyssfoundation.org", "endowmentSource": "https://projects.propublica.org/nonprofits/organizations/251823874/202503129349100700/full"}]}/*DATA-END*/;
+const DDF = "Doris Duke Foundation";
+const NO_AREA = "No DDF program area";
+DATA.programs.forEach(p => { if (!p.area) p.area = NO_AREA; });
+
+const AREA_COLORS = {
+  "Arts": "#e07b91",
+  "Child Well-being": "#f2b84b",
+  "Environment": "#5cbf8a",
+  "Medical Research": "#5aa9e6",
+};
+const OTHER_COLOR = "#b39ddb";
+const areaColor = a => AREA_COLORS[a] || OTHER_COLOR;
+
+// ---------- derive graph ----------
+const funderByName = new Map(DATA.funders.map(f => [f.name, f]));
+const progsOf = new Map();            // funder name -> [program]
+DATA.programs.forEach(p => p.funders.forEach(n => {
+  if (!progsOf.has(n)) progsOf.set(n, []);
+  progsOf.get(n).push(p);
+}));
+
+// A funder's color = the DDF program area it shares most programs in.
+function primaryArea(name) {
+  const c = d3.rollup(progsOf.get(name) || [], v => v.length, p => p.area);
+  return [...c].sort((a, b) => d3.descending(a[1], b[1]) || d3.ascending(a[0], b[0]))[0]?.[0];
+}
+
+const nodes = DATA.funders
+  .filter(f => f.name === DDF || progsOf.has(f.name))
+  .map(f => ({ id: f.name, ...f, isDDF: f.name === DDF,
+               programs: progsOf.get(f.name) || [], area: primaryArea(f.name) }));
+const nodeById = new Map(nodes.map(n => [n.id, n]));
+
+// DDF <-> funder: width = total pooled dollars of the programs they share with DDF.
+const ddfLinks = nodes.filter(n => !n.isDDF).map(n => ({
+  source: DDF, target: n.id, kind: "ddf",
+  amount: d3.sum(n.programs, p => p.total || 0),
+  programs: n.programs,
+}));
+
+// Funder <-> funder: one link per pair that co-funds at least one program.
+const coMap = new Map();
+DATA.programs.forEach(p => {
+  const fs = p.funders.filter(n => n !== DDF);
+  for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) {
+    const [a, b] = [fs[i], fs[j]].sort();
+    const k = a + "||" + b;
+    if (!coMap.has(k)) coMap.set(k, { source: a, target: b, kind: "co", programs: [] });
+    coMap.get(k).programs.push(p);
+  }
+});
+const coLinks = [...coMap.values()];
+
+// ---------- scales ----------
+const endowMax = d3.max(nodes, n => n.endowment) || 1;
+// Largest node scales with the viewport so phones aren't swallowed by a few giant circles.
+const vmin0 = Math.min(innerWidth, innerHeight);
+const rScale = d3.scaleSqrt().domain([0, endowMax]).range([3, Math.max(14, Math.min(34, vmin0 * 0.05))]);
+// D9: on touch screens, draw nodes bigger and give each an invisible tap area >= 16px.
+const TOUCH = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+const NODE_SCALE = TOUCH ? 1.35 : 1, MIN_R = TOUCH ? 6 : 4, TAP_R = 16;
+if (TOUCH) document.getElementById("hint").innerHTML = "<b>Tap any circle</b> for its programs and co-funders · pinch to zoom";
+const radius = n => n.isDDF ? 26 * (TOUCH ? 1.1 : 1)
+  : Math.max(MIN_R, (n.endowment ? rScale(n.endowment) : 4) * NODE_SCALE);
+const wScale = d3.scaleSqrt().domain([0, d3.max(ddfLinks, l => l.amount) || 1]).range([0.6, 9]);
+
+// ---------- legend ----------
+const areasPresent = [...new Set(DATA.programs.map(p => p.area))].sort();
+d3.select("#legend").selectAll("span.item").data(areasPresent).join("span")
+  .attr("class", "item")
+  .html(a => `<span class="sw" style="background:${areaColor(a)}"></span>${a}`);
+// D11: About-this-data sources list, built from the program data so it can't drift.
+d3.select("#about-sources").selectAll("li").data(DATA.programs.slice().sort((a, b) => d3.ascending(a.name, b.name))).join("li")
+  .html(p => `<a href="${p.source}" target="_blank" rel="noopener">${p.name}</a> — ${p.confidence} confidence`);
+d3.select("#about-sources").append("li").html(`Endowments: <a href="https://projects.propublica.org/nonprofits/" target="_blank" rel="noopener">ProPublica Nonprofit Explorer</a> (IRS Form 990-PF / 990); per-funder filing links are in <code>data/funders.csv</code>.`);
+d3.select("#legend").append("span").attr("class", "item")
+  .html(`<span class="hollow"></span>faint = endowment not found`);
+d3.select("#legend").append("span").attr("class", "item key")
+  .html(`<svg width="22" height="12"><circle cx="4" cy="8" r="3" fill="none" stroke="#8a8d96"/><circle cx="15" cy="6" r="6" fill="none" stroke="#8a8d96"/></svg>size = endowment`);
+d3.select("#legend").append("span").attr("class", "item key")
+  .html(`<svg width="22" height="12"><line x1="0" y1="3" x2="22" y2="3" stroke="#8a8d96" stroke-width="1"/><line x1="0" y1="9" x2="22" y2="9" stroke="#8a8d96" stroke-width="4"/></svg>line width = pooled $`);
+
+// ---------- svg ----------
+const svg = d3.select("#svg");
+const g = svg.append("g");
+const zoom = d3.zoom().scaleExtent([0.3, 5]).on("zoom", e => {
+  g.attr("transform", e.transform);
+  if (typeof sizeHits === "function" && e.transform.k !== zoomK) { zoomK = e.transform.k; sizeHits(); }
+  if (typeof queueDeclutter === "function") queueDeclutter();
+});
+svg.call(zoom);
+
+const coSel = g.append("g").selectAll("line").data(coLinks).join("line").attr("class", "link-co");
+const ddfSel = g.append("g").selectAll("line").data(ddfLinks).join("line")
+  .attr("class", "link-ddf")
+  .attr("stroke", l => areaColor(nodeById.get(l.target.id || l.target).area))
+  .attr("stroke-width", l => wScale(l.amount));
+
+// Invisible, wider hit lines so thin DDF edges are easy to hover.
+const hitSel = g.append("g").selectAll("line").data(ddfLinks).join("line").attr("class", "link-hit");
+const nodeSel = g.append("g").selectAll("g.node").data(nodes).join("g").attr("class", "node");
+// D7: funders with no endowment figure are drawn as faint hollow dots.
+nodeSel.classed("noendow", n => !n.isDDF && !n.endowment);
+nodeSel.append("circle").attr("class", "dot")
+  .attr("r", radius)
+  .attr("fill", n => n.isDDF ? "#ffffff" : areaColor(n.area))
+  .style("stroke", n => !n.isDDF && !n.endowment ? areaColor(n.area) : null);
+// Ring shown when the node is highlighted, so even faint dots stay visible.
+nodeSel.append("circle").attr("class", "ring").attr("r", n => radius(n) + 3.5);
+// Invisible tap/hover target, on top of the dot. On touch it never drops below 16 screen px.
+nodeSel.append("circle").attr("class", "hit").attr("fill", "transparent");
+let zoomK = 1;
+function sizeHits() {
+  // On touch, keep dots >= 6 screen px and tap targets >= 16 screen px at any zoom level.
+  const vr = n => TOUCH ? Math.max(radius(n), MIN_R / zoomK) : radius(n);
+  nodeSel.select("circle.dot").attr("r", vr);
+  nodeSel.select("circle.ring").attr("r", n => vr(n) + 3.5);
+  nodeSel.select("text").attr("dy", n => vr(n) + 12);
+  nodeSel.select("circle.hit").attr("r", n => TOUCH ? Math.max(vr(n) + 2, TAP_R / zoomK) : radius(n) + 2);
+}
+sizeHits();
+nodeSel.append("text")
+  // D8: bold only funders in 2+ programs; single-program funders get lighter, thinner text.
+  .attr("class", n => n.isDDF ? "center" : n.programs.length >= 2 ? "multi" : "single")
+  .attr("dy", n => radius(n) + 12)
+  .attr("text-anchor", "middle")
+  .text(n => n.short);
+
+nodeSel.call(d3.drag()
+  .on("start", (e, d) => { if (!e.active) sim.alphaTarget(.2).restart(); d.fx = d.x; d.fy = d.y; })
+  .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+  .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); if (!d.isDDF) { d.fx = null; d.fy = null; } }));
+
+// ---------- forces ----------
+function size() { const r = svg.node().getBoundingClientRect(); return [r.width, r.height]; }
+let [W, H] = size();
+const ddfNode = nodeById.get(DDF);
+ddfNode.fx = W / 2; ddfNode.fy = H / 2;
+
+// Cluster anchors: each program gets an arc on a ring around DDF, grouped by
+// program area. A funder is pulled toward the average of its programs'
+// anchors, so co-funders of the same program sit together and funders in
+// several programs land between those clusters, nearer the center.
+const progOrder = DATA.programs.slice().sort((a, b) =>
+  d3.ascending(a.area, b.area) || d3.ascending(a.year, b.year));
+const weights = progOrder.map(p => Math.sqrt(p.funders.length) + 1.5);
+const totalW = d3.sum(weights);
+let acc = 0;
+progOrder.forEach((p, i) => { p.angle = (acc + weights[i] / 2) / totalW * 2 * Math.PI - Math.PI / 2; acc += weights[i]; });
+function ringR() { return Math.min(W, H) * 0.36; }
+function target(n) {
+  if (n.isDDF) return [W / 2, H / 2];
+  const vx = d3.mean(n.programs, p => Math.cos(p.angle)), vy = d3.mean(n.programs, p => Math.sin(p.angle));
+  const spread = n.programs.length > 1 ? 0.62 : 1;   // multi-program funders sit inside the ring
+  return [W / 2 + vx * ringR() * spread, H / 2 + vy * ringR() * spread];
+}
+nodes.forEach(n => { const [x, y] = target(n); n.x = x + (Math.random() - .5) * 20; n.y = y + (Math.random() - .5) * 20; });
+
+const sim = d3.forceSimulation(nodes)
+  .force("ddf", d3.forceLink(ddfLinks).id(n => n.id).strength(0))      // drawn only
+  .force("co", d3.forceLink(coLinks).id(n => n.id).strength(0))        // drawn only
+  .force("x", d3.forceX(n => target(n)[0]).strength(0.18))
+  .force("y", d3.forceY(n => target(n)[1]).strength(0.18))
+  .force("charge", d3.forceManyBody().strength(-30))
+  .force("collide", d3.forceCollide(n => radius(n) + (TOUCH ? 7 : 5)))
+  .on("tick", () => {
+    coSel.attr("x1", l => l.source.x).attr("y1", l => l.source.y)
+         .attr("x2", l => l.target.x).attr("y2", l => l.target.y);
+    ddfSel.attr("x1", l => l.source.x).attr("y1", l => l.source.y)
+          .attr("x2", l => l.target.x).attr("y2", l => l.target.y);
+    hitSel.attr("x1", l => l.source.x).attr("y1", l => l.source.y)
+          .attr("x2", l => l.target.x).attr("y2", l => l.target.y);
+    nodeSel.attr("transform", n => `translate(${n.x},${n.y})`);
+  });
+
+// ---------- D1: click to highlight + detail panel ----------
+const fmt$ = v => v == null ? "not published" :
+  v >= 1e9 ? "$" + d3.format(".4~s")(v).replace("G", "B") : "$" + d3.format(".4~s")(v).replace("k", "K");
+const panel = d3.select("#panel"), panelBody = d3.select("#panel-body");
+// One state object drives every highlight: year range, chosen program, focused funder.
+const years = DATA.programs.map(p => p.year).filter(y => y != null);
+const Y0 = d3.min(years), Y1 = d3.max(years);
+const state = { lo: Y0, hi: Y1, programId: null, focusId: null };
+const progById = new Map(DATA.programs.map(p => [p.id, p]));
+const inRange = p => p.year == null || (p.year >= state.lo && p.year <= state.hi);
+const activeProgs = n => n.programs.filter(inRange);
+
+function neighbors(n) {
+  const s = new Set([n.id, DDF]);
+  if (n.isDDF) nodes.forEach(m => { if (m.isDDF || activeProgs(m).length) s.add(m.id); });
+  else activeProgs(n).forEach(p => p.funders.forEach(f => s.add(f)));
+  return s;
+}
+function refresh() {
+  // Year filter: anything with no program in range fades almost completely and stops reacting.
+  nodeSel.classed("out", n => !n.isDDF && !activeProgs(n).length);
+  const linkOut = l => !l.programs.some(inRange);
+  ddfSel.classed("out", linkOut); hitSel.classed("out", linkOut); coSel.classed("out", linkOut);
+  // Selection highlight.
+  let set = null, focus = null, coKeep = null;
+  if (state.programId) {
+    const p = progById.get(state.programId);
+    set = new Set(p.funders); coKeep = l => l.programs.includes(p);
+  } else if (state.focusId) {
+    const n = nodeById.get(state.focusId);
+    focus = n.id; set = neighbors(n); coKeep = l => l.source.id === focus || l.target.id === focus;
+  }
+  nodeSel.classed("dim", n => !!set && !set.has(n.id)).classed("focus", n => n.id === focus)
+    .classed("lit", n => !!set && set.has(n.id) && !n.isDDF);
+  ddfSel.classed("dim", l => !!set && !set.has(l.target.id));
+  hitSel.classed("dim", l => !!set && !set.has(l.target.id));
+  coSel.classed("dim", l => !!set && !coKeep(l));
+  // D5: live counts on the top-right buttons
+  const nf = nodes.filter(n => !n.isDDF && activeProgs(n).length).length, np = DATA.programs.filter(inRange).length;
+  d3.select("#btn-funders").html(`<b>${nf}</b> funders`);
+  d3.select("#btn-programs").html(`<b>${np}</b> programs`);
+  if (typeof queueDeclutter === "function") queueDeclutter();
+}
+const sw = a => `<span class="sw" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${areaColor(a)}"></span>`;
+const programLink = p => `<li class="link" data-program="${p.id}">${sw(p.area)}<span class="grow"><b>${p.name}</b>
+    <div class="sub">${p.area} · ${p.year ?? "year n/a"} · pool ${fmt$(p.total)}</div></span><span class="chev">›</span></li>`;
+const funderLink = (n, extra = "") => `<li class="link" data-funder="${n.idx}">${sw(n.area)}<span class="grow">${n.name}</span>
+    <span class="n">${extra}</span><span class="chev">›</span></li>`;
+nodes.forEach((n, i) => n.idx = i);
+
+// ---------- D5: navigation stack so every view has a working Back ----------
+let nav = [];
+const viewTitle = v => v.type === "funders" ? "all funders" : v.type === "programs" ? "all programs"
+  : v.type === "funder" ? nodes[v.idx].short : progById.get(v.id).name;
+function go(view, push = false) { stopPlay(); if (push) nav.push(view); else nav = [view]; renderView(); }
+function back() { nav.pop(); nav.length ? renderView() : clearAll(); }
+function backBtn() { return nav.length > 1 ? `<button class="back">‹ Back to ${viewTitle(nav[nav.length - 2])}</button>` : ""; }
+function showFunder(n, push = false) { go({ type: "funder", idx: n.idx }, push); }
+function showProgram(p, push = false) { go({ type: "program", id: p.id }, push); }
+
+function renderView() {
+  const v = nav[nav.length - 1];
+  if (v.type === "funder") renderFunder(nodes[v.idx]);
+  else if (v.type === "program") renderProgram(progById.get(v.id));
+  else if (v.type === "funders") renderFunderList();
+  else renderProgramList();
+  d3.select("#btn-funders").classed("on", v.type === "funders");
+  d3.select("#btn-programs").classed("on", v.type === "programs");
+  panelBody.select(".back").on("click", back);
+  panelBody.selectAll("[data-funder]").on("click", function () { showFunder(nodes[+this.dataset.funder], true); });
+  panelBody.selectAll("[data-program]").on("click", function () { showProgram(progById.get(this.dataset.program), true); });
+  panel.classed("open", true);
+  panel.node().scrollTop = 0;
+  // SR3: bring the highlighted funders into the part of the graph the panel doesn't cover.
+  if (v.type === "funder" || v.type === "program") {
+    const lit = nodes.filter(n => n.isDDF || nodeSel.filter(d => d === n).classed("lit") || n.id === state.focusId);
+    fitTo(lit);
+  }
+}
+
+function renderFunder(n) {
+  state.focusId = n.id; state.programId = null; progSel.property("value", "");
+  refresh();
+  const ps = activeProgs(n), others = neighbors(n).size - 2;
+  panelBody.html(backBtn() + (n.isDDF
+    ? `<div class="kicker">Center of the network</div><h2>${n.name}</h2>
+       <div class="endow"><span><span class="lbl">Endowment</span> ${fmt$(n.endowment)} <span class="yr">(${n.endowmentYear})</span></span>
+         <a href="${n.website}" target="_blank" rel="noopener">Website ↗</a></div>
+       <div class="meta">${ps.length} pooled programs with ${others} co-funders.</div>
+       <ul>${ps.map(programLink).join("")}</ul>`
+    : `<div class="kicker">Funder</div><h2>${n.name}</h2>
+       <div class="endow"><span><span class="lbl">Endowment</span> ${n.endowment ? fmt$(n.endowment) + ` <span class="yr">(${n.endowmentYear})</span>` : `<span class="lbl">not found</span>`}</span>
+         ${n.website ? `<a href="${n.website}" target="_blank" rel="noopener">Website ↗</a>` : ""}</div>
+       <div class="count"><b>${ps.length}</b> program${ps.length === 1 ? "" : "s"} with DDF</div>
+       <div class="meta">Alongside ${others} other co-funder${others === 1 ? "" : "s"} in ${ps.length === 1 ? "that program" : "those programs"}.</div>
+       <ul>${ps.map(programLink).join("")}</ul>`));
+}
+
+function renderProgram(p) {
+  // If the chosen program is outside the year window, widen the window to include it.
+  if (p.year != null && (p.year < state.lo || p.year > state.hi)) {
+    setYears(Math.min(state.lo, p.year), Math.max(state.hi, p.year));
+  }
+  state.programId = p.id; state.focusId = null; progSel.property("value", p.id);
+  refresh();
+  const fs = p.funders.map(f => nodeById.get(f));
+  panelBody.html(`${backBtn()}<div class="kicker">${sw(p.area)}Program · ${p.area}</div>
+    <h2>${p.name}</h2>
+    <dl class="facts">
+      <dt>Year</dt><dd>${p.year ?? "not found"}</dd>
+      <dt>Total pool</dt><dd>${fmt$(p.total)}</dd>
+      <dt>DDF share</dt><dd>${fmt$(p.ddfShare)}</dd>
+      <dt>Funders</dt><dd>${p.funders.length} (incl. DDF)</dd>
+      <dt>Confidence</dt><dd>${p.confidence}</dd>
+    </dl>
+    <p class="note">${p.note}</p>
+    <p class="note"><a href="${p.source}" target="_blank" rel="noopener">Source ↗</a></p>
+    <h3>Funders</h3>
+    <ul>${fs.map(n => funderLink(n, n.isDDF ? "center" : n.programs.length + " prog.")).join("")}</ul>`);
+}
+
+const activeFunders = () => nodes.filter(n => !n.isDDF && activeProgs(n).length);
+function renderFunderList() {
+  state.focusId = null; state.programId = null; progSel.property("value", ""); refresh();
+  const fs = activeFunders().sort((a, b) => d3.descending(activeProgs(a).length, activeProgs(b).length) || d3.ascending(a.name, b.name));
+  panelBody.html(`${backBtn()}<div class="kicker">List</div><h2>${fs.length} funders</h2>
+    <div class="meta">Sorted by number of programs with DDF, then A–Z${state.lo > Y0 || state.hi < Y1 ? ` · ${state.lo}–${state.hi} only` : ""}.</div>
+    <ul>${fs.map(n => { const k = activeProgs(n).length; return funderLink(n, k + (k === 1 ? " program" : " programs")); }).join("")}</ul>`);
+}
+function renderProgramList() {
+  state.focusId = null; state.programId = null; progSel.property("value", ""); refresh();
+  const ps = DATA.programs.filter(inRange);
+  const groups = d3.groups(ps, p => p.area).sort((a, b) => d3.ascending(a[0], b[0]));
+  panelBody.html(`${backBtn()}<div class="kicker">List</div><h2>${ps.length} programs</h2>
+    <div class="meta">Grouped by DDF program area, A–Z${state.lo > Y0 || state.hi < Y1 ? ` · ${state.lo}–${state.hi} only` : ""}.</div>
+    <ul>${groups.map(([a, g]) => `<li class="grp">${a}</li>` +
+      g.sort((x, y) => d3.ascending(x.name, y.name)).map(p => `<li class="link" data-program="${p.id}">${sw(p.area)}<span class="grow"><b>${p.name}</b>
+        <div class="sub">${p.year ?? "year n/a"} · ${p.funders.length} funders · pool ${fmt$(p.total)}</div></span><span class="chev">›</span></li>`).join("")).join("")}</ul>`);
+}
+function clearAll() {
+  const wasOpen = panel.classed("open");
+  nav = [];
+  d3.selectAll(".counts button").classed("on", false);
+  state.focusId = null; state.programId = null; progSel.property("value", "");
+  refresh(); panel.classed("open", false);
+  if (wasOpen && typeof fitView === "function") fitView();
+}
+
+// ---------- D4: program dropdown, year range, Play ----------
+const progSel = d3.select("#prog");
+progSel.append("option").attr("value", "").text(`All programs (${DATA.programs.length})`);
+d3.groups(DATA.programs, p => p.area).sort((a, b) => d3.ascending(a[0], b[0])).forEach(([area, ps]) => {
+  progSel.append("optgroup").attr("label", area).selectAll("option")
+    .data(ps.sort((a, b) => d3.ascending(a.name, b.name))).join("option")
+    .attr("value", p => p.id).text(p => `${p.name}${p.year ? " (" + p.year + ")" : ""}`);
+});
+progSel.on("change", function () {
+  const p = progById.get(this.value);
+  p ? showProgram(p) : clearAll();
+});
+
+const loIn = d3.select("#lo"), hiIn = d3.select("#hi");
+[loIn, hiIn].forEach(i => i.attr("min", Y0).attr("max", Y1).attr("step", 1));
+function setYears(lo, hi) {
+  state.lo = lo; state.hi = hi;
+  loIn.property("value", lo); hiIn.property("value", hi);
+  d3.select("#ylo").text(lo); d3.select("#yhi").text(hi);
+  const pct = v => (v - Y0) / (Y1 - Y0) * 100;
+  d3.select(".dual .fill").style("left", pct(lo) + "%").style("width", (pct(hi) - pct(lo)) + "%");
+  refresh();
+}
+loIn.on("input", function () { stopPlay(); setYears(Math.min(+this.value, state.hi), state.hi); });
+hiIn.on("input", function () { stopPlay(); setYears(state.lo, Math.max(+this.value, state.lo)); });
+
+// Play: grow the window one year at a time from the first program to the last,
+// showing the current year large and light gray in the top-left of the graph.
+let playTimer = null;
+const playBtn = d3.select("#play"), bigYear = d3.select("#bigyear");
+function stopPlay() {
+  if (!playTimer) return;
+  clearInterval(playTimer); playTimer = null;
+  playBtn.text("▶ Play").attr("aria-label", "Play timeline"); bigYear.classed("show", false);
+}
+function startPlay() {
+  nav = []; state.programId = null; state.focusId = null; progSel.property("value", ""); panel.classed("open", false);
+  let y = Y0;
+  setYears(Y0, y); bigYear.text(y).classed("show", true);
+  playBtn.text("❚❚ Pause").attr("aria-label", "Pause timeline");
+  playTimer = setInterval(() => {
+    y += 1;
+    if (y > Y1) { stopPlay(); return; }
+    setYears(Y0, y); bigYear.text(y);
+  }, 550);
+}
+playBtn.on("click", () => playTimer ? stopPlay() : startPlay());
+// ---------- D10: Reset clears every highlight, filter and panel ----------
+function resetAll() {
+  stopPlay(); hideTip();
+  clearAll();                       // panel, nav stack, focus, program dropdown
+  setYears(Y0, Y1);                 // year filter
+  ddfSel.classed("hover", false);
+  fitView();                        // zoom/pan back to the whole network
+}
+d3.select("#reset").on("click", resetAll);
+d3.select("#btn-funders").on("click", () => go({ type: "funders" }, false));
+d3.select("#btn-programs").on("click", () => go({ type: "programs" }, false));
+setYears(Y0, Y1);
+nodeSel.on("click", (e, n) => { e.stopPropagation(); hideTip(); showFunder(n); });
+
+// ---------- D2: tooltip with a "Click for more info" affordance ----------
+const tip = d3.select("#tip");
+function showTip(e, html) {
+  tip.html(html).classed("show", true);
+  const pad = 14, tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + tw > innerWidth - 8) x = e.clientX - tw - pad;
+  if (y + th > innerHeight - 8) y = e.clientY - th - pad;
+  tip.style("left", x + "px").style("top", y + "px");
+}
+function hideTip() { tip.classed("show", false); }
+const nodeTipHTML = n => `<div class="t">${n.name}</div>
+  <div class="s">${n.isDDF ? n.programs.length + " pooled programs" : n.programs.length + " program" + (n.programs.length > 1 ? "s" : "") + " with DDF"}</div>
+  <div class="cta">Click for more info ›</div>`;
+nodeSel.on("mousemove", (e, n) => showTip(e, nodeTipHTML(n))).on("mouseleave", hideTip);
+
+// ---------- D3: DDF-edge tooltips (no hover on funder-funder links) ----------
+const edgeTipHTML = l => {
+  const known = l.programs.filter(p => p.total != null);
+  return `<div class="t">DDF ↔ ${l.target.short}</div>
+  <div class="s">${l.programs.length} shared program${l.programs.length > 1 ? "s" : ""}:
+  ${l.programs.map(p => p.name).join(", ")}</div>
+  <div class="s">Combined pools: ${known.length ? fmt$(d3.sum(known, p => p.total)) : "not published"}${known.length < l.programs.length && known.length ? " (+ unpublished)" : ""}</div>
+  <div class="cta">Click for more info ›</div>`;
+};
+hitSel.on("mousemove", (e, l) => { ddfSel.classed("hover", d => d === l); showTip(e, edgeTipHTML(l)); })
+  .on("mouseleave", () => { ddfSel.classed("hover", false); hideTip(); })
+  .on("click", (e, l) => { e.stopPropagation(); hideTip(); showFunder(l.target); });
+svg.on("click", e => { if (e.target === svg.node()) clearAll(); });
+panel.select(".close").on("click", clearAll);
+
+// SR4: hide labels that would collide. Priority: focused/highlighted, DDF, multi-program,
+// then larger endowment. Hidden labels come back when you zoom in or highlight.
+const labelSel = nodeSel.select("text");
+labelSel.each(function (n) { n.tw = this.getComputedTextLength(); });
+const prio = (n, lit) => (n.id === state.focusId ? 1e6 : 0) + (lit.has(n.id) ? 1e5 : 0)
+  + (n.isDDF ? 5e4 : 0) + (n.programs.length >= 2 ? 1e4 : 0) + (n.endowment || 0) / 1e7;
+var declutterQueued = false;  // var: refresh() may queue a pass before this line runs
+function declutter() {
+  declutterQueued = false;
+  const t = d3.zoomTransform(svg.node()), k = t.k;
+  const placed = [];
+  const lit = new Set(nodeSel.filter(".lit").data().map(n => n.id));
+  const order = nodes.slice().sort((a, b) => prio(b, lit) - prio(a, lit));
+  const show = new Set();
+  const dimmed = new Set(nodeSel.filter(".dim,.out").data().map(n => n.id));
+  for (const n of order) {
+    if (dimmed.has(n.id)) continue;               // faded nodes never claim label space
+    const r = +nodeSel.filter(d => d === n).select("circle.dot").attr("r") || radius(n);
+    const cx = t.x + n.x * k, top = t.y + (n.y + r + 2) * k, w = n.tw * k + 4, h = 12 * k;
+    const box = [cx - w / 2, top, cx + w / 2, top + h];
+    if (placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    placed.push(box); show.add(n.id);
+  }
+  labelSel.style("display", n => show.has(n.id) ? null : "none");
+}
+function queueDeclutter() { if (!declutterQueued) { declutterQueued = true; requestAnimationFrame(declutter); } }
+sim.on("tick.declutter", queueDeclutter);
+zoom.on("end.declutter", queueDeclutter);
+
+// Fit the whole network into view once the layout settles (and after resizes).
+function fitView(animate = true) {
+  const pad = 30;
+  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
+  const x0 = d3.min(xs) - 40, x1 = d3.max(xs) + 40, y0 = d3.min(ys) - 30, y1 = d3.max(ys) + 40;
+  const k = Math.min(1, (W - pad * 2) / (x1 - x0), (H - pad * 2) / (y1 - y0));
+  const t = d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k);
+  (animate ? svg.transition().duration(500) : svg).call(zoom.transform, t);
+}
+// SR3: the visible part of the graph, excluding the open panel (side panel or bottom sheet).
+function visibleArea() {
+  const open = panel.classed("open"), phone = innerWidth <= 640;
+  const pw = open && !phone ? panel.node().offsetWidth : 0;
+  const ph = open && phone ? panel.node().offsetHeight : 0;
+  return { x: 0, y: phone ? 40 : 44, w: W - pw, h: H - ph - (phone ? 40 : 44) };
+}
+function fitTo(list, kMax = 1.6) {
+  if (!list.length) return;
+  const a = visibleArea(), pad = 30;
+  const x0 = d3.min(list, n => n.x) - 50, x1 = d3.max(list, n => n.x) + 50;
+  const y0 = d3.min(list, n => n.y) - 30, y1 = d3.max(list, n => n.y) + 40;
+  const k = Math.max(0.3, Math.min(kMax, (a.w - pad * 2) / (x1 - x0), (a.h - pad * 2) / (y1 - y0)));
+  const t = d3.zoomIdentity.translate(a.x + a.w / 2 - k * (x0 + x1) / 2, a.y + a.h / 2 - k * (y0 + y1) / 2).scale(k);
+  svg.transition().duration(550).call(zoom.transform, t);
+}
+let fitted = false;
+sim.on("end.fit", () => { if (!fitted) { fitted = true; fitView(); } });
+
+window.addEventListener("resize", () => {
+  [W, H] = size(); ddfNode.fx = W / 2; ddfNode.fy = H / 2; fitted = false; sim.alpha(.3).restart();
+});
+</script>
+</body>
+</html>
