@@ -427,3 +427,29 @@ Method: I went through the site as a first-time user at 1440×900 (mouse) and 39
 - Results are saved in `tests/last-run.json`.
 
 ---
+
+## Step 6 — Ship
+
+**Directive (verbatim):**
+> STEP 6 — SHIP
+> 1. Use gh to create a public repo, push, and enable GitHub Pages from main (gh api). Poll until the live URL returns 200.
+> 2. Build how-claude-built-this.html from PROMPTS.md. Show my directives in full and collapse your notes to 2–3 lines with a "See more" button. Link it inside "About this data".
+> 3. Write AI-STATEMENT.md: tools used; the 5–8 directives that most shaped usability, with what each one changed; and how accuracy and usability were verified (tests, screenshots, source checks, what's still unverified).
+> 4. Push the final version and confirm the live site shows it.
+
+**What changed:**
+- **Repo and Pages.** `gh repo create R-F-H/ddf-cofunder-network --public --source . --push`, then `gh api -X POST repos/R-F-H/ddf-cofunder-network/pages -f source[branch]=main -f source[path]=/`. A background loop polled https://r-f-h.github.io/ddf-cofunder-network/ every 10s until it returned **200**.
+- **How Claude built this page.** `tools_build_howto.py` turns this file into `how-claude-built-this.html`:
+  - one card per entry, badged "User directive", "Step" or "Claude-initiated";
+  - the directive in a full-text blockquote;
+  - Claude's notes clamped to 3 lines with a **See more / See less** toggle (`aria-expanded` kept in sync);
+  - the matching screenshot under each card.
+  - The page is linked from a new "How this was built" section inside "About this data", next to a GitHub repo link.
+- **AI statement.** Wrote `AI-STATEMENT.md` in plain text so it pastes cleanly. It covers tools, 8 key directives and what each changed, the verification methods, and an explicit unverified list. Also added a `README.md`.
+
+**How it was checked:**
+- The live URL returned 200 after Pages built.
+- The How-built page rendered with 21 cards (5 Claude-initiated) and the first directive in full. A clamped notes block is 63px tall and 368px after See more.
+- The full Playwright suite was re-run locally and then against the live URL (results below).
+
+---

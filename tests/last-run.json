@@ -1,6 +1,6 @@
 {
  "url": "file://./index.html",
- "date": "2026-12-02T23:55:57.927Z",
+ "date": "2026-12-02T23:58:40.275Z",
  "results": [
   {
    "name": "[1440px] screenshot",
@@ -20,7 +20,7 @@
   {
    "name": "[1440px] Reset clears highlights, filters, panel, playback",
    "ok": true,
-   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.9610286789606126}"
+   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.9348378680094346}"
   },
   {
    "name": "[1440px] every Back button returns to the view it names",
@@ -50,7 +50,7 @@
   {
    "name": "[390px] Reset clears highlights, filters, panel, playback",
    "ok": true,
-   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.6208560211053274}"
+   "detail": "{\"dim\":0,\"out\":0,\"lit\":0,\"focus\":0,\"panel\":false,\"prog\":\"\",\"lo\":\"1999\",\"hi\":\"2026\",\"play\":\"▶ Play\",\"big\":false,\"listOn\":0,\"k\":0.6143781096867305}"
   },
   {
    "name": "[390px] every Back button returns to the view it names",

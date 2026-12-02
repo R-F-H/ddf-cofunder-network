@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Claude built this · DDF Co-Funder Network</title>
+<style>
+  :root { --bg:#0e0f12; --fg:#e8e8ea; --muted:#8a8d96; --line:#2a2d34; --card:#15171c; --accent:#8fc3ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; line-height:1.55; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { text-align:center; margin-bottom: 26px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  header p { color: var(--muted); margin: 4px 0; font-size: 14px; }
+  a { color: var(--accent); }
+  .toc { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin: 14px 0 6px; }
+  .toc a { font-size:12px; text-decoration:none; border:1px solid #343843; border-radius:14px; padding:3px 10px; color:var(--fg); }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .card h3 { margin: 0 0 12px; font-size: 18px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .badge { font-size: 10.5px; text-transform: uppercase; letter-spacing:.08em; padding: 3px 8px; border-radius: 10px; font-weight:600; }
+  .badge.user { background:#1f3a57; color:#cfe6ff; }
+  .badge.claude { background:#3e2b52; color:#e6d4ff; }
+  .badge.step { background:#2b2f37; color:#c8cbd2; }
+  .dir-label { font-size: 11px; text-transform: uppercase; letter-spacing:.08em; color: var(--muted); margin: 10px 0 6px; }
+  blockquote { margin:0; padding: 12px 14px; border-left: 3px solid var(--accent); background:#10131a; border-radius: 0 6px 6px 0;
+               font-size: 15px; color:#fff; }
+  .notes { font-size: 13.5px; color:#c9ccd3; }
+  .notes.clamped { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .notes.clamped * { display: inline; }
+  .notes.clamped br, .notes.clamped table { display:none; }
+  .notes.clamped li::before { content: " • "; }
+  .notes.clamped h4::after { content: " — "; }
+  .notes p { margin: 6px 0; }
+  .notes ul, .notes ol { margin: 6px 0; padding-left: 20px; }
+  .notes li { margin: 3px 0; }
+  .notes code { font-size: 12px; background:#22252d; padding: 1px 4px; border-radius: 3px; }
+  .notes h4 { font-size: 13.5px; margin: 12px 0 4px; color:#fff; }
+  .notes table { border-collapse: collapse; width:100%; font-size: 12.5px; margin: 8px 0; }
+  .notes th, .notes td { border:1px solid var(--line); padding: 5px 7px; vertical-align: top; text-align:left; }
+  .more { margin-top: 8px; background:none; border:1px solid #343843; color: var(--accent); border-radius: 14px; padding: 4px 12px;
+          font: inherit; font-size: 12.5px; cursor:pointer; }
+  .more:hover { border-color: var(--accent); }
+  .shot img { display:block; max-width:100%; max-height: 360px; margin: 14px auto 0; border-radius: 6px; border:1px solid var(--line); }
+  .card.step .shot img { max-height: 300px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How Claude built this</h1>
+  <p>Every design step for the <a href="index.html">DDF Co-Funder Network</a>, generated from <a href="https://github.com/R-F-H/ddf-cofunder-network/blob/main/PROMPTS.md">PROMPTS.md</a>.</p>
+  <p>User directives are shown word for word. Claude's notes (what changed, how it was checked) are collapsed; press <b>See more</b> to expand.</p>
+  <p>Built with Claude Code (Claude Opus 5.5), D3 v7 and Playwright. <a href="index.html">← Back to the visualization</a></p>
+</header>
+<section class="card step">
+  <h3><span class="badge step">Step</span>Entry 0 — Setup</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 0 — SETUP<br>Run <code>gh auth status</code> first. Create PROMPTS.md. Log every design step below as its own entry: my directive word for word, what you changed, and how you checked it. Never condense or drop entries.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li>Ran <code>gh auth status</code>: logged in to github.com as <code>R-F-H</code> with <code>repo</code> and <code>workflow</code> scopes, so no auth blocker.</li><li>Initialized a git repo on <code>main</code>, created <code>data/</code> and <code>tests/</code> folders, and created this file.</li><li>Installed Playwright 1.65 (Node) in a scratch folder outside the repo, for Step 5 testing.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li><code>gh auth status</code> output showed "✓ Logged in"; <code>npx playwright --version</code> returned 1.65.2.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  
+</section><section class="card step">
+  <h3><span class="badge step">Step</span>Entry 1 — Data research</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 1 — DATA (time-box to about 30 min)<br>Research dorisduke.org and the web for pooled or multi-funder grant programs that include DDF. Verify and extend this seed list: Humanity AI, Artists Make Technology, Mosaic Network and Fund, Artist Relief, MAP Fund, National Dance Project, Ford–DDF technology infrastructure grants, OPT-In for Families, Think of Us (Audacious Project), Tribal Nations Conservation Pledge, Catalyst Fund, Collective to Strengthen Pathways for Health Research, COVID-19 Fund to Retain Clinical Scientists, NYC COVID-19 Response &amp; Impact Fund.<br>Output:<br>- data/programs.csv: program, DDF program area (DDF's official names), year, total amount, DDF share, funders, source URL, confidence<br>- data/funders.csv: name, endowment + year, website<br>Never invent numbers. Leave a field blank if you can't find it. If endowment research runs long, cover the major foundations and leave the rest blank.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Research.</b> Ran three parallel research sub-agents on the 14 seed programs, then three more on endowments and websites. Every figure in the CSVs was read on a fetched page. Figures seen only in search snippets were left blank and recorded in the <code>notes</code> column.</li><li><b>DDF program areas.</b> The official names come from the dorisduke.org "National Programs" navigation: <b>Arts, Building Bridges, Child Well-being, Environment, Medical Research</b>. Two programs have no DDF area on dorisduke.org (Humanity AI, NYC COVID-19 Response &amp; Impact Fund). Their area is left blank, not guessed.</li><li><b>Seed-list verification:</b><ul><li>All 14 seed programs were found.</li><li><i>"Catalyst Fund"</i> turned out to be the <b>Landscape Conservation Catalyst Fund</b> (Network for Landscape Conservation, with Hewlett), an Environment program, not Medical Research.</li><li><i>"Ford–DDF technology infrastructure grants"</i> has no formal program name. It was announced July 2026 at "more than $4 million over 5 years".</li><li><i>COVID-19 Fund to Retain Clinical Scientists:</i> AFAR and the Rachleff Foundation are sometimes named as partners but could not be confirmed, so they are excluded.</li></ul|li><li><b>Extended</b> with two more sourced programs: <b>Jazz Road</b> (South Arts, with Mellon) and the <b>Appalachian Landscapes Protection Fund</b> (Open Space Institute). Final count: <b>16 programs</b> and <b>105 distinct funders</b>.</li><li><b>Funder-name normalization:</b><ul><li>"Doris Duke Charitable Foundation" (the pre-2023 name) is mapped to <b>Doris Duke Foundation</b>.</li><li>"Doris Duke Foundation for Islamic Art", listed separately on the Mosaic page, is merged into the DDF node.</li><li>"Mellon Foundation" and "The Andrew W. Mellon Foundation" are both mapped to <b>Andrew W. Mellon Foundation</b>.</li><li>Leading "The" is dropped from every name.</li></ul|li><li><b>Endowments:</b><ul><li>Values for <b>44 of 105 funders</b>, all from IRS filings on ProPublica Nonprofit Explorer: Form 990-PF fair market value of total assets at year end, or Form 990 total assets for public charities.</li><li>Years are mostly 2024; a few are 2025 or 2026.</li><li>Left blank: individuals, corporate giving programs, small family foundations, Stavros Niarchos (no US filer), and Omidyar Network (an LLC).</li></ul|li><li><b>Websites:</b> <b>87 of 105</b> confirmed. The rest are blank instead of guessed.</li></ul>
+<p><b>Assumptions recorded in the data (see each row's <code>notes</code>):</b></p>
+<ul><li><b>Year.</b> Year is when the program launched or DDF joined. MAP Fund uses 2008 (DDF became primary funder) and National Dance Project uses 1999 (DDF support began).</li><li><b>Total.</b> Total is the best published pool figure, with these exceptions:<ul><li>National Dance Project ($51.4M) and the Catalyst Fund ($2M) are "more than" figures, so they are lower bounds.</li><li>Artists Make Technology uses the $6.5M committed, not the $11M goal.</li><li>Appalachian Landscapes uses the $18M goal, the only figure published.</li><li>The NYC COVID-19 fund uses its $75M founding pool. It later grew to $110M+ with about 1,300 more donors.</li></ul|li><li><b>DDF share.</b> DDF share is filled only where a source states it: MAP Fund $21.8M, Tribal Nations Pledge ~$32M ("about a third"), Appalachian $6M, Jazz Road $3.5M.</li><li><b>Confidence.</b> <i>high</i> means the main fields were confirmed on a primary or official page. <i>medium</i> means some fields are inferred or rest on secondary sources.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li><code>build.py</code> refuses to build if any funder named in <code>programs.csv</code> is missing from <code>funders.csv</code>.</li><li>Program areas were cross-checked against the dorisduke.org navigation.</li><li>Endowment figures cite a specific ProPublica filing URL per row (<code>endowment_source</code>).</li><li>Five rows are spot-checked against their source URLs in Step 5.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  
+</section><section class="card step">
+  <h3><span class="badge step">Step</span>Entry 2 — V1 (first working version)</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 2 — V1<br>A single self-contained index.html with D3 v7 from a CDN and the data inlined as JSON.<br>- Nodes = funders, with DDF at the center. Size = endowment. Color = DDF program area.<br>- DDF↔funder edges: width = funding. Funder↔funder co-funding links: thin and gray. Co-funders of the same program cluster together.<br>- Force layout, zoom and pan, minimal dark theme, Helvetica, centered title.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li>Built <code>index.html</code> as one file: D3 v7 from jsDelivr, with all data inlined as JSON between <code>/<i>DATA-START</i>/ … /<i>DATA-END</i>/</code> markers. <code>build.py</code> regenerates that JSON from the two CSVs, so the page never fetches data at runtime. It also fails if any program names a funder missing from <code>funders.csv</code>.</li><li><b>Nodes:</b> one per funder (105). DDF is pinned at the center as a large white disc. Radius is a square-root scale of endowment, so area tracks dollars.</li><li><b>Color:</b> each funder takes the color of the DDF program area it shares the most programs with. Programs with no official DDF area (Humanity AI, the NYC COVID-19 fund) get a fifth "No DDF program area" color instead of a made-up area.</li><li><b>DDF↔funder edges:</b> colored by area. <i>Assumption:</i> width = the sum of the published pool sizes of the programs the funder shares with DDF. Most programs don't publish per-funder amounts, so each funder's share of a pool is unknowable.</li><li><b>Funder↔funder links:</b> one thin gray line per pair that co-funds at least one program.</li><li><b>Clustering:</b> the first version used link forces between co-funders and failed. Large programs (Artist Relief has 31 funders, so 465 pairwise links) pulled clusters off-screen. I replaced those forces with cluster anchors. Each program gets an arc on a ring around DDF, grouped by program area, and each funder is pulled toward the average of its programs' anchors. Single-program funders form tight clusters on the ring, and multi-program funders like Mellon and Ford sit inside it, between the clusters they link.</li><li>Zoom and pan via <code>d3.zoom</code>, nodes are draggable, dark background (#0e0f12), Helvetica stack, centered title and subtitle.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Headless Playwright screenshot at 1440px with zero console errors. The first screenshot showed the off-screen clusters; the second showed 16 separate program clusters around DDF.</li><li><code>build.py</code> reported "inlined 16 programs, 105 funders" with no missing-funder error.</li><li>Remaining issues: crowded labels and uniform node sizes, because endowments weren't merged yet. Later directives (8, 9) and Step 4 address both.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/02-v1-1440.png"><img loading="lazy" src="docs/screens/02-v1-1440.png" alt="Screenshot: Entry 2 — V1 (first working version)"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 1 — Click to highlight + detail panel</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>1. Clicking a node highlights it and its neighbors, dims the rest, and opens a detail panel on the right.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li>Added a <code>highlight(set, focus)</code> function that drives every later highlight state, including program filter, lists and reset. Nodes outside the set fade to 10% opacity, the focused node gets a white ring, DDF edges to non-neighbors fade, and only the clicked funder's own gray co-funding links stay visible.</li><li>"Neighbors" means DDF plus every funder that shares at least one program with the clicked funder. Clicking DDF itself highlights everything.</li><li>Added a 340px detail panel that slides in from the right. It shows a kicker ("Funder"), the name, a one-line summary ("Co-funds 6 programs with DDF, alongside 69 other funders"), and the funder's programs, each with an area color dot, year and pool size. Unknown pool sizes read "not published" instead of $0.</li><li>To close the panel and clear the highlight, click the × button or empty canvas. Dragging a node doesn't count as a click, because d3-drag suppresses the click after movement.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright clicked the Ford Foundation node at 1440px. Result: panel open, title "Ford Foundation", 34 of 105 nodes dimmed (the funders not in Ford's 6 programs), zero console errors.</li><li>The screenshot (<code>docs/screens/d01-click-panel.png</code>) shows the highlight and the panel.</li><li>Noted for later: the open panel covers the right edge of the graph.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d01-click-panel.png"><img loading="lazy" src="docs/screens/d01-click-panel.png" alt="Screenshot: Directive 1 — Click to highlight + detail panel"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 2 — Make clickability obvious</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>2. Users may not realize nodes are clickable. Add an affordance: pointer cursor, a "Click for more info ›" link-style hint in the hover tooltip, and a one-line instruction under the title.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><code>cursor: pointer</code> on every node.</li><li>Added a hover tooltip. It shows the funder's full name, "N programs with DDF", and a blue, underlined <b>"Click for more info ›"</b> line styled like a link, so it reads as an action rather than a label.</li><li>The tooltip is flipped back on-screen when it would overflow the right or bottom edge, and hidden as soon as the node is clicked so it doesn't sit on top of the panel.</li><li>Added a one-line instruction under the title: "<b>Click any circle</b> to see that funder's programs and co-funders · scroll to zoom · drag to pan". The verb is bold because that's the part users miss.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright hovered the Mellon node at 1440px. The computed cursor was <code>pointer</code>, and the tooltip text read "Andrew W. Mellon Foundation / 7 programs with DDF / Click for more info ›". The instruction line was present with zero console errors.</li><li>The screenshot (<code>docs/screens/d02-affordance.png</code>) shows the tooltip next to the node and the instruction under the title.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d02-affordance.png"><img loading="lazy" src="docs/screens/d02-affordance.png" alt="Screenshot: Directive 2 — Make clickability obvious"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 3 — Hover tooltips on nodes and DDF edges, not on funder↔funder links</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>3. Hover tooltips on nodes and on DDF edges. No hover on funder↔funder links, because they add clutter.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Hit areas:</b> added a transparent 12px-wide hit line under every DDF↔funder edge, so edges as thin as 0.6px can still be hovered.</li><li><b>Edge hover:</b> the edge brightens to full opacity and a tooltip shows "DDF ↔ <i>funder</i>", the shared programs by name, and the combined published pool size. If some pools are unpublished, the total is marked "(+ unpublished)", or it reads "not published" when none are known.</li><li><b>Edge click:</b> the tooltip ends with the same "Click for more info ›" hint, and clicking the edge opens that funder's panel, so the hint stays true on edges too.</li><li><b>Funder↔funder links:</b> <code>pointer-events: none</code>, so they never react to hover and never block hovering what's underneath.</li><li>The node tooltip from Directive 2 is unchanged.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright called <code>elementFromPoint</code> 60% of the way along the DDF↔Annie E. Casey edge. It returned the <code>link-hit</code> line, and the tooltip read "DDF ↔ Annie E. Casey / 1 shared program: Think of Us (Audacious Project) / Combined pools: $47.5M / Click for more info ›".</li><li>The computed <code>pointer-events</code> on a funder↔funder link was <code>none</code>.</li><li>Zero console errors. Screenshot: <code>docs/screens/d03-edge-tooltip.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d03-edge-tooltip.png"><img loading="lazy" src="docs/screens/d03-edge-tooltip.png" alt="Screenshot: Directive 3 — Hover tooltips on nodes and DDF edges, not on funder↔funder links"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 4 — Program dropdown, year range slider with Play</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>4. Program dropdown and a year range slider with Play. While it plays, show the current year large and light gray in the top-left. Choosing a program opens that program's card on the right.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Single state.</b> Refactored the highlight logic into one <code>state</code> object (<code>lo</code>, <code>hi</code>, <code>programId</code>, <code>focusId</code>) and one <code>refresh()</code> function, so the filters and the click highlight can't disagree.</li><li><b>Controls row</b> added under the legend:<ul><li>A <b>Program</b> dropdown: "All programs (16)", then programs grouped by DDF area in <code>&lt;optgroup&gt;</code>s, each with its year.</li><li>A <b>dual-thumb year range slider</b> (1999–2026) with the selected range filled in blue and the two end years shown as numbers.</li><li>A <b>▶ Play</b> button.</li></ul|li><li><b>Year filter.</b> Funders and edges with no program in the selected years fade to 4% and stop responding to the mouse. DDF always stays.</li><li><b>Play.</b><ul><li>Starts the window at 1999 and grows it one year every 0.55s up to 2026, so the network builds up over time.</li><li>The current year shows at 92px, light gray at 16% white, in the top-left of the graph.</li><li>The button becomes "❚❚ Pause". Touching a slider, picking a program, or clicking a node stops playback.</li></ul|li><li><b>Choosing a program.</b><ul><li>Highlights its funders, dims everything else, and keeps only that program's gray co-funding links.</li><li>Opens a <b>program card</b> on the right: area, name, year, total pool, DDF share, funder count, confidence, the sourcing note, a "Source ↗" link, and the full funder list.</li><li>If the program falls outside the current year window, the window widens to include it, so the card never describes something that's hidden.</li></ul|li><li>The graph container switched to flexbox so it always fills whatever height the header leaves.</li><li><b>Dollar formatting.</b> Changed to 4 significant digits after the first screenshot showed $102.5M rounded to "$103M".</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li><b>Program select.</b> Playwright selected "Tribal Nations Conservation Pledge". The panel title matched, and exactly 15 nodes stayed lit (the 15 signers, DDF included).</li><li><b>Play.</b> Playwright clicked Play and waited 1.3s. The big year read "2001"→"2002" and was visible, the button read "❚❚ Pause", and 102 of 105 nodes were faded out (only DDF, Mellon and the Aliad Fund have pre-2002 programs). Zero console errors.</li><li>Screenshots: <code>docs/screens/d04-play.png</code>, <code>docs/screens/d04-program-card.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d04-program-card.png"><img loading="lazy" src="docs/screens/d04-program-card.png" alt="Screenshot: Directive 4 — Program dropdown, year range slider with Play"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 5 — "N funders" / "N programs" buttons, linked views, back buttons</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>5. Put "N funders" and "N programs" buttons in the top-right of the graph. Each opens a list in the panel: funders sorted by number of programs, then A–Z. Clicking an item opens its view. Funder and program views link to each other, with back buttons.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Count buttons.</b> Two pill buttons in the top-right corner of the graph, "<b>104</b> funders" and "<b>16</b> programs". They count only what's inside the current year range, so the numbers change during Play. When the panel is open, the buttons slide left so the panel never covers them. The active list's button is outlined in blue.</li><li><b>Funder list:</b> every co-funder (DDF excluded, since it's the center), sorted by number of programs with DDF (descending), then A–Z, with an area dot, "N programs", and a "›" chevron on each row.</li><li><b>Program list:</b> grouped under DDF program-area headings, A–Z within each group, with year, funder count and pool size on each row.</li><li><b>Cross-linked views.</b> Every program row in a funder card opens that program's card, and every funder row in a program card opens that funder's card.</li><li><b>Navigation stack.</b> Views opened from inside the panel push onto a stack, and each shows a "‹ Back to <i>previous view</i>" link, e.g. "‹ Back to all funders" or "‹ Back to Mellon". Views opened from the graph itself start a fresh stack, so there's no stale Back.</li><li><b>Bug found and fixed while testing.</b> Back was missing after funder→program because an old Directive-4 <code>showProgram</code> further down the file was overriding the new one (later function declarations win). Removed the stale copy.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright ran this round trip at 1440px:<ul><li>Buttons read "104 funders" and "16 programs".</li><li>The funder list's first rows were Mellon (7 programs), Ford (6), Hewlett (3), matching the CSV.</li><li>The path list → Mellon → Humanity AI → Ford showed Back labels "‹ Back to all funders" and "‹ Back to Mellon".</li><li>Pressing Back three times went to Humanity AI → Mellon → "104 funders", and the root list had no Back button.</li><li>The program list showed all 5 area groups.</li></ul|li><li>Zero console errors. Screenshot: <code>docs/screens/d05-lists-back.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d05-lists-back.png"><img loading="lazy" src="docs/screens/d05-lists-back.png" alt="Screenshot: Directive 5 — &quot;N funders&quot; / &quot;N programs&quot; buttons, linked views, back buttons"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 6 — Funder card: endowment, website, program count</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>6. Funder card: endowment with a "Website ↗" link, and "<b>N</b> programs with DDF" on its own line.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Endowment line.</b> Funder cards now open with "Endowment $14.2B (2024)", using the filing year from <code>funders.csv</code>, followed on the same line by a "Website ↗" link that opens in a new tab.<ul><li>Missing endowment: the line reads "Endowment not found" (muted) instead of $0.</li><li>Missing website: the link is left out instead of pointing nowhere.</li></ul|li><li><b>Program count.</b> Below that, on its own line: "<b>3</b> programs with DDF", with the number at 20px bold so it's the first thing the eye lands on.</li><li><b>Context line.</b> The old sentence became a quieter line under it: "Alongside 15 other co-funders in those programs."</li><li><b>DDF card.</b> DDF's own card got the same endowment + website line.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright clicked Hewlett: "Endowment $14.2B (2024) · Website ↗" with href <code>https://hewlett.org/</code>, and "3 programs with DDF".</li><li>Playwright clicked Grousemont, which has no endowment and no website: "Endowment not found", "1 program with DDF", and no link.</li><li>Zero console errors. Screenshot: <code>docs/screens/d06-funder-card.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d06-funder-card.png"><img loading="lazy" src="docs/screens/d06-funder-card.png" alt="Screenshot: Directive 6 — Funder card: endowment, website, program count"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 7 — Faint hollow dots for unknown endowments; rings when highlighted</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>7. Funders with no endowment figure are drawn as faint hollow dots, and the legend says "faint = endowment not found." When a node is highlighted, give it a ring so faint dots stay visible.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Hollow dots.</b> The 61 funders with no endowment are now hollow: a 1.3px outline in their area color at 60% opacity, with a near-background fill. The fill is there because a truly empty (<code>fill: none</code>) circle can only be clicked on its 1px outline, so this keeps the whole disc clickable while it still looks hollow.</li><li><b>Inline stroke.</b> The outline color is set inline because the global <code>.node circle { stroke: bg }</code> CSS rule was overriding the SVG attribute.</li><li><b>Legend.</b> Added a hollow-circle entry: "faint = endowment not found".</li><li><b>Rings.</b> Every node now has a second <code>ring</code> circle 3.5px outside it, normally invisible.<ul><li>When a selection is active, each highlighted funder gets a 55%-white ring, so hollow dots inside a highlighted program stand out from the dimmed background.</li><li>The clicked or focused node gets a solid white 2.2px ring, which replaces the Directive-1 stroke trick.</li></ul></li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright selected Artist Relief, the program with the most hollow dots: 30 funders lit, 20 of them hollow, every lit ring at stroke-opacity 0.55.</li><li>The node count with class <code>noendow</code> is 61, matching the 61 blank endowments in <code>funders.csv</code>.</li><li>Legend text includes "faint = endowment not found". Zero console errors.</li><li>Screenshot: <code>docs/screens/d07-hollow-rings.png</code>. The hollow dots in the Artist Relief cluster are visible with their rings.</li><li>Noted for later: the panel still hides part of that cluster on the right.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d07-hollow-rings.png"><img loading="lazy" src="docs/screens/d07-hollow-rings.png" alt="Screenshot: Directive 7 — Faint hollow dots for unknown endowments; rings when highlighted"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 8 — Label hierarchy</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>8. Labels at 90% white. Bold only funders with 2+ programs. Single-program funders get lighter, thinner text.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li>All labels now use <code>rgba(255,255,255,.9)</code>, i.e. 90% white, keeping the dark text halo (<code>paint-order: stroke</code>) so they stay readable over edges.</li><li><b>Funders in 2+ programs</b> get class <code>multi</code>: weight 700 at 11.5px. They are the 14 "connector" funders: Mellon, Ford, Hewlett, Packard, Mozilla, Bloomberg, NY Community Trust, Rockefeller Brothers Fund, Tisch Illumination Fund, Lily Auchincloss, Jerome, Aviv, American Heart Association and Burroughs Wellcome Fund.</li><li><b>Single-program funders</b> get class <code>single</code>: weight 300 at 10px, with 68% fill opacity on top of the 90% white. <i>Assumption:</i> "lighter" means both lighter weight and lower contrast, so they recede behind the connectors.</li><li>DDF's own label is bold at 13px as the anchor.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright read the computed styles. 14 <code>multi</code> and 90 <code>single</code> labels, with zero mismatches against each funder's program count from the data.</li><li>The multi weight was 700 and the single weight 300. The fill was <code>rgba(255, 255, 255, 0.9)</code> and the single fill-opacity 0.68.</li><li>Screenshot: <code>docs/screens/d08-labels.png</code>. The connectors now read first. Overlapping bold labels in the dense center are left for the self-review.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d08-labels.png"><img loading="lazy" src="docs/screens/d08-labels.png" alt="Screenshot: Directive 8 — Label hierarchy"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 9 — Bigger nodes and ≥16px tap areas on touch screens</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>9. Bigger nodes plus invisible tap areas of at least 16px on touch screens, so it works on phones.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Touch detection.</b> Touch screens are detected with <code>matchMedia("(pointer: coarse)")</code>, falling back to <code>ontouchstart</code>.</li><li><b>Bigger nodes.</b> On touch, endowment-sized nodes are drawn 1.35× larger and DDF 1.1×. The node minimum is a zoom-aware <b>6 screen px</b> instead of 4.</li><li><b>Tap areas.</b> Every node now has an invisible <code>circle.hit</code> on top of the dot. On touch its radius is <code>max(dot + 2, 16 / zoom)</code>, so the tap target stays <b>at least 16 screen px</b> at any zoom. Hit areas and minimum dot sizes are recalculated on every zoom.</li><li><b>Fix found in testing: giant nodes.</b> The first phone screenshot showed the bigger nodes swallowing a 390px screen, with clusters running off the edges. I made the largest node size relative to the viewport (5% of the smaller screen dimension, between 14px and 34px).</li><li><b>Fix found in testing: fit-to-view.</b> Added a <b>fit-to-view</b> zoom once the layout settles, so the whole network starts on screen on any device.</li><li><b>Fix found in testing: dots shrank again.</b> After fit-to-view zoomed out, the smallest dots shrank to 3.7px, so their minimum became zoom-aware too.</li><li>Touch spacing (collision padding) is 7px instead of 5px, so tap areas overlap less.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li><b>Phone (390px):</b> Playwright emulated a touch phone (<code>isMobile</code>, <code>hasTouch</code>, DPR 2). <code>pointer: coarse</code> matched. Across all 105 nodes, the smallest on-screen hit radius was 16.0px and the smallest dot radius 6.0px.</li><li><b>Desktop (1440px):</b> no touch, so desktop hit areas are dot + 2px and the smallest dot is 4.0px. Desktop looks unchanged.</li><li>Zero console errors at both widths.</li><li>Screenshot: <code>docs/screens/d09-phone.png</code>. The whole network fits on the phone.</li><li>Noted for the self-review: the header takes about 40% of the phone screen.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d09-phone.png"><img loading="lazy" src="docs/screens/d09-phone.png" alt="Screenshot: Directive 9 — Bigger nodes and ≥16px tap areas on touch screens"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 10 — Reset button</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>10. A Reset button clears all highlights, filters, and panels.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li>Added a "↺ Reset" button to the controls row, next to Play. It calls a single <code>resetAll()</code> that:<ul><li>stops Play and hides any tooltip;</li><li>clears the focused funder, the selected program (the dropdown goes back to "All programs"), the navigation stack, and the active state on the list buttons;</li><li>closes the panel;</li><li>restores the year range to the full 1999–2026;</li><li>clears any edge hover;</li><li>zooms and pans back to the fit-to-view framing, so a lost or zoomed-in user gets the whole network back.</li></ul></li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright stacked up state: selected Humanity AI, dragged the "from" year to 2015, opened the funder list and then a funder.<ul><li>Before Reset: 34 nodes dimmed, 2 faded out by the year filter (Aliad Fund and Rockefeller Foundation, whose only programs predate 2015), panel open, "from" year 2015.</li><li>After Reset: 0 dimmed, 0 faded out, 0 ringed, 0 focused, panel closed, dropdown empty, years 1999–2026, no active list button.</li></ul|li><li>Zero console errors. Screenshot: <code>docs/screens/d10-after-reset.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d10-after-reset.png"><img loading="lazy" src="docs/screens/d10-after-reset.png" alt="Screenshot: Directive 10 — Reset button"></a>
+</section><section class="card user">
+  <h3><span class="badge user">User directive</span>Directive 11 — Legend on its own line; collapsed "About this data"</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>11. The legend gets its own line. "About this data" (sources, caveats, confidence notes) sits under the legend and starts collapsed.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Legend.</b> It is now a full-width row of its own, holding the five area colors plus the hollow "faint = endowment not found" key, with <code>role="list"</code> for screen readers. The controls moved to the next row so they never wrap into the legend.</li><li><b>About this data.</b> Added a native <code>&lt;details&gt;</code> element directly under the legend, closed by default, with a centered "▸ About this data" toggle. When open, it scrolls inside a bounded box (max 46% of the viewport) and contains:<ul><li><b>What's shown:</b> what circle area, color, edge width and gray links mean. This states that edge width is pooled program size, not what either funder gave.</li><li><b>Sources:</b> all 16 programs with their source links and confidence. The list is generated from the inlined data so it can't drift from the CSV. It also cites ProPublica Nonprofit Explorer for endowments.</li><li><b>Caveats:</b><ul><li>DDF's share is published for only 4 of 16 programs.</li><li>Some totals are lower bounds or goals.</li><li>Some funder lists are partial.</li><li>The meaning of "year" and the endowment years used.</li><li>The DDF name change and the merge of DDF's Islamic Art affiliate.</li><li>The two programs with no DDF area.</li></ul|li><li><b>Confidence:</b> what high and medium mean, and an explicit <b>Unverified</b> list.</li></ul></li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>Playwright confirmed:<ul><li>The <code>&lt;details&gt;</code> starts closed.</li><li>The vertical order is legend (top 91px), then About (117px), then controls (144px).</li><li>The legend spans more than 90% of the width.</li><li>The sources list has 17 items.</li></ul|li><li>Zero console errors. Screenshot with About open: <code>docs/screens/d11-about-open.png</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/d11-about-open.png"><img loading="lazy" src="docs/screens/d11-about-open.png" alt="Screenshot: Directive 11 — Legend on its own line; collapsed &quot;About this data&quot;"></a>
+</section><section class="card step">
+  <h3><span class="badge step">Step</span>Step 4 — Self-review</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 4 — SELF-REVIEW<br>Act as a first-time user on desktop and on a phone. Find the top 5 remaining friction points, fix them, and log each fix as "Claude-initiated" in PROMPTS.md.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p>Method: I went through the site as a first-time user at 1440×900 (mouse) and 390×844 (emulated touch phone). On each I tapped or clicked a funder, picked a program, and opened the lists, then looked at the screenshots for anything that would confuse or block someone. These were the five worst problems.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  
+</section><section class="card claude">
+  <h3><span class="badge claude">Claude-initiated</span>Claude-initiated fix 1 — On phones, the panel covered the entire graph</h3>
+  
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>Friction:</b> on a 390px phone, the 340px side panel covered almost the whole graph. The user couldn't see which funders lit up, and the "N funders / N programs" buttons were pushed off-screen, because they slide left by the panel's width. <b>What changed:</b> at ≤640px the panel becomes a <b>bottom sheet</b>. It's 58% of the height, with rounded top corners, a grab-handle bar and a shadow, and slides up from below. The count buttons stay pinned top-right on phones. <b>How it was checked:</b> after tapping Ford on the emulated phone, the sheet top was at 516px of 844 (height 328px) and the count buttons' right edge was 380px of 390, so they stay on screen. All 70 highlighted dots sat above the sheet. Screenshot: <code>docs/screens/sr-phone-sheet.png</code>.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/sr-phone-sheet.png"><img loading="lazy" src="docs/screens/sr-phone-sheet.png" alt="Screenshot: Claude-initiated fix 1 — On phones, the panel covered the entire graph"></a>
+</section><section class="card claude">
+  <h3><span class="badge claude">Claude-initiated</span>Claude-initiated fix 2 — On phones, the header took ~40% of the screen and gave mouse instructions</h3>
+  
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>Friction:</b> on a phone, the title, subtitle, a two-line hint, a three-row legend and the controls filled about 40% of the screen. The hint also said "Click … scroll to zoom", which is wrong on a touch device. <b>What changed:</b></p>
+<ul><li>At ≤640px: a smaller title, the subtitle hidden, a tighter legend and controls, and the Program dropdown at full width.</li><li>On touch devices the hint now reads "<b>Tap any circle</b> for its programs and co-funders · pinch to zoom".</li><li>Testing turned up a bug: the dropdown's longest option ("Collective to Strengthen Pathways for Health Research…") widened the page to 444px, making the whole phone layout scroll sideways. Fixed with <code>min-width: 0</code> on the select.</li></ul>
+<p><b>How it was checked:</b> the emulated phone reported <code>innerWidth</code> = <code>scrollWidth</code> = 390, so there's no sideways scroll. The hint text read "Tap any circle…", and the graph starts well above the fold. Screenshot: <code>docs/screens/sr-phone.png</code>.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/sr-phone.png"><img loading="lazy" src="docs/screens/sr-phone.png" alt="Screenshot: Claude-initiated fix 2 — On phones, the header took ~40% of the screen and gave mouse instructions"></a>
+</section><section class="card claude">
+  <h3><span class="badge claude">Claude-initiated</span>Claude-initiated fix 3 — On desktop, the panel hid the funders it was describing</h3>
+  
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>Friction:</b> on desktop, the Artist Relief cluster sits on the right, under the panel. Selecting that program opened a card about funders the user couldn't see. <b>What changed:</b></p>
+<ul><li>Opening a funder or program view now animates the zoom/pan so DDF and every highlighted funder fit into the part of the graph the panel doesn't cover. That's the area left of the side panel on desktop, or above the bottom sheet on phones, capped at 1.6× zoom.</li><li>Closing the panel fits the whole network again.</li></ul>
+<p><b>How it was checked:</b> after selecting Artist Relief at 1440px, none of the 30 highlighted dots overlapped the panel (before the fix, several were underneath it). Screenshot: <code>docs/screens/sr-panel-refit.png</code>.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/sr-panel-refit.png"><img loading="lazy" src="docs/screens/sr-panel-refit.png" alt="Screenshot: Claude-initiated fix 3 — On desktop, the panel hid the funders it was describing"></a>
+</section><section class="card claude">
+  <h3><span class="badge claude">Claude-initiated</span>Claude-initiated fix 4 — Labels collided into unreadable smears</h3>
+  
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>Friction:</b> dense clusters (Artist Relief, Mosaic, the NYC COVID-19 fund) drew 20–30 labels on top of each other, and even the bold connector labels collided in the center. <b>What changed:</b></p>
+<ul><li>Added greedy label <b>decluttering</b>. Labels are placed in priority order and a label is hidden if its box would overlap one already placed. The order is: focused funder, then highlighted funders, then DDF, then multi-program funders, then larger endowments.</li><li>The pass reruns on every layout tick, zoom and highlight change. Zooming in or selecting a program brings hidden labels back, and dimmed nodes never take label space from highlighted ones.</li><li>Directive 8's styling (bold vs. light) still applies to whichever labels are shown.</li><li>A bug hit while building this: <code>refresh()</code> queued a label pass before the flag variable was initialized, a temporal-dead-zone <code>ReferenceError</code> that stopped the script. Fixed by declaring the flag with <code>var</code>.</li></ul>
+<p><b>How it was checked:</b> at the default view, 52 of 104 funder labels show at 1440px and 58 at 390px, with no overlaps visible in either screenshot. Selecting a program shows that program's labels first. Zero console errors. Screenshot: <code>docs/screens/sr-desktop.png</code>.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/sr-desktop.png"><img loading="lazy" src="docs/screens/sr-desktop.png" alt="Screenshot: Claude-initiated fix 4 — Labels collided into unreadable smears"></a>
+</section><section class="card claude">
+  <h3><span class="badge claude">Claude-initiated</span>Claude-initiated fix 5 — Nothing on screen said what size and line width mean</h3>
+  
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>Friction:</b> a first-time user could see that circles and lines differ in size but had to open "About this data" to learn why. <b>What changed:</b></p>
+<ul><li>Added two keys to the legend line: a small-and-large circle pair labeled "size = endowment", and a thin-and-thick line pair labeled "line width = pooled $".</li><li>Testing turned up a bug: the global <code>svg { width: 100% }</code> rule stretched these tiny legend icons across the page. The rule is now scoped to <code>#svg</code>.</li></ul>
+<p><b>How it was checked:</b> in both screenshots the legend reads "… faint = endowment not found · size = endowment · line width = pooled $" on one line (wrapped neatly on the phone), with the icons inline.</p></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  
+</section><section class="card step">
+  <h3><span class="badge step">Step</span>Step 5 — Verification</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 5 — VERIFY<br>Use headless Playwright:<br>- Take screenshots at 1440px and 390px wide and look at them.<br>- Require zero console errors.<br>- Test that every program in the dropdown highlights exactly its funders from the data.<br>- Test that Reset and every back button work.<br>Spot-check 5 data rows against their source URLs. Fix anything that fails and re-run.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Test suite.</b> Wrote <code>tests/verify.mjs</code>, a headless Chromium Playwright suite that runs twice: at 1440×900 with a mouse, and at 390×844 as an emulated touch phone. The <code>npm test</code> script runs it, and <code>URL=… npm test</code> points the same suite at the live site.<ol><li><b>Screenshots</b> at both widths go to <code>docs/screens/verify-1440.png</code> and <code>verify-390.png</code>. I viewed both.</li><li><b>Console errors:</b> every <code>console.error</code> and uncaught page error at either width fails the run.</li><li><b>Program → funders:</b> the suite reads <code>data/programs.csv</code> with its own CSV parser, independent of the JSON inlined in the page. For each of the 16 dropdown options, it checks the program card opens and the set of non-dimmed nodes <b>exactly equals</b> that program's funder list.</li><li><b>Reset:</b> stacks up a program, a 2019+ year filter, an open list and funder view, and a running Play. It then checks Reset gives 0 dimmed, faded, ringed or focused nodes, a closed panel, an empty dropdown, 1999–2026, Play stopped with no big year, and no active list button.</li><li><b>Every Back button:</b> from the funder list it opens all 104 funders, then every program of each, then a funder inside each program. Every Back must land on the view it names, and the root list must have no Back. It does the same for all 16 programs from the program list.</li><li><b>Phone-only checks:</b> every tap target is at least 16px and there's no horizontal overflow.</li></ol|li><li><b>Negative control.</b> I deleted Aviv from the OPT-In row of the CSV and re-ran. The suite failed with "extra: Aviv Foundation" at both widths. I then restored the CSV and confirmed it byte-for-byte.</li><li><b>Source spot-check</b> of 5 rows (a sub-agent fetched each source URL and quoted the supporting text):</li></ul>
+<table><thead><tr><th>Row</th><th>Result</th><th>Fix made</th></tr></thead><tbody><tr><td>Tribal Nations Conservation Pledge (dorisduke.org)</td><td>Year, $102.5M and the ~$32M DDF share match. The page spells it "Tribal <b>National</b> Conservation Pledge" and names only "14 other philanthropies".</td><td>Kept "Nations", which the Wyss, Walton and Chronicle pages use. The note now says the 15 signer names come from the Chronicle/Wyss sources, not the DDF page.</td></tr><tr><td>Humanity AI (macfound.org)</td><td>Name, Oct 2025, $500M over five years and all 10 funders match.</td><td>—</td></tr><tr><td>MAP Fund (mapfund.org/about/history)</td><td>DDF primary funder 2008–2024, $21.8M, Mellon $6.8M, founded by Rockefeller in 1988: all match.</td><td>—</td></tr><tr><td>COVID-19 Fund to Retain Clinical Scientists (PMC9711869)</td><td>2021 and all 6 funders match. $12.1M is described as "an <b>additional</b> $12.1 million in October 2021".</td><td>Total relabeled as a lower bound (one award round), confidence lowered high → medium, caveat added to "About this data".</td></tr><tr><td>Ford Foundation endowment (ProPublica)</td><td>$17,482,000,476 matches <code>fairmrktvalamt</code> for tax period 2024-12 in ProPublica's API. The org's web page shows $17,484,692,219, which is book value.</td><td>The 19 endowments read from the API now cite the API URL instead of the web page, with a note on which field.</td></tr></tbody></table>
+<p><b>How it was checked:</b></p>
+<ul><li>Final run: <b>14/14 checks passed</b> at both widths, with 16/16 programs exact, 376 Back clicks and 0 failures, 0 console errors, a 16.0px minimum tap radius, and no overflow.</li><li>Results are saved in <code>tests/last-run.json</code>.</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  <a class="shot" href="docs/screens/verify-1440.png"><img loading="lazy" src="docs/screens/verify-1440.png" alt="Screenshot: Step 5 — Verification"></a>
+</section><section class="card step">
+  <h3><span class="badge step">Step</span>Step 6 — Ship</h3>
+  <div class="dir-label">Directive (verbatim)</div><blockquote>STEP 6 — SHIP<br>1. Use gh to create a public repo, push, and enable GitHub Pages from main (gh api). Poll until the live URL returns 200.<br>2. Build how-claude-built-this.html from PROMPTS.md. Show my directives in full and collapse your notes to 2–3 lines with a "See more" button. Link it inside "About this data".<br>3. Write AI-STATEMENT.md: tools used; the 5–8 directives that most shaped usability, with what each one changed; and how accuracy and usability were verified (tests, screenshots, source checks, what's still unverified).<br>4. Push the final version and confirm the live site shows it.</blockquote>
+  <div class="notes-wrap"><div class="dir-label">Claude's notes</div>
+    <div class="notes clamped"><p><b>What changed:</b></p>
+<ul><li><b>Repo and Pages.</b> <code>gh repo create R-F-H/ddf-cofunder-network --public --source . --push</code>, then <code>gh api -X POST repos/R-F-H/ddf-cofunder-network/pages -f source[branch]=main -f source[path]=/</code>. A background loop polled https://r-f-h.github.io/ddf-cofunder-network/ every 10s until it returned <b>200</b>.</li><li><b>How Claude built this page.</b> <code>tools_build_howto.py</code> turns this file into <code>how-claude-built-this.html</code>:<ul><li>one card per entry, badged "User directive", "Step" or "Claude-initiated";</li><li>the directive in a full-text blockquote;</li><li>Claude's notes clamped to 3 lines with a <b>See more / See less</b> toggle (<code>aria-expanded</code> kept in sync);</li><li>the matching screenshot under each card.</li><li>The page is linked from a new "How this was built" section inside "About this data", next to a GitHub repo link.</li></ul|li><li><b>AI statement.</b> Wrote <code>AI-STATEMENT.md</code> in plain text so it pastes cleanly. It covers tools, 8 key directives and what each changed, the verification methods, and an explicit unverified list. Also added a <code>README.md</code>.</li></ul>
+<p><b>How it was checked:</b></p>
+<ul><li>The live URL returned 200 after Pages built.</li><li>The How-built page rendered with 21 cards (5 Claude-initiated) and the first directive in full. A clamped notes block is 63px tall and 368px after See more.</li><li>The full Playwright suite was re-run locally and then against the live URL (results below).</li></ul></div>
+    <button class="more" aria-expanded="false">See more</button>
+  </div>
+  
+</section>
+<p style="text-align:center;margin-top:30px"><a href="index.html">← Back to the visualization</a></p>
+</main>
+<script>
+document.querySelectorAll(".card").forEach(c => {
+  const n = c.querySelector(".notes"), b = c.querySelector(".more");
+  b.addEventListener("click", () => {
+    const open = n.classList.toggle("clamped") === false;
+    b.textContent = open ? "See less" : "See more";
+    b.setAttribute("aria-expanded", open);
+  });
+});
+</script>
+</body>
+</html>
