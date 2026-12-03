@@ -450,6 +450,14 @@ Method: I went through the site as a first-time user at 1440×900 (mouse) and 39
 **How it was checked:**
 - The live URL returned 200 after Pages built.
 - The How-built page rendered with 21 cards (5 Claude-initiated) and the first directive in full. A clamped notes block is 63px tall and 368px after See more.
-- The full Playwright suite was re-run locally and then against the live URL (results below).
+- The full Playwright suite was re-run locally (14/14) and then against the live site with `URL=https://r-f-h.github.io/ddf-cofunder-network/ npm test`.
+- **Live verification: 14/14 checks passed** at 1440px and 390px:
+  - 0 console errors;
+  - 16/16 programs highlight exactly their CSV funders;
+  - Reset passes;
+  - 376 Back clicks with 0 failures;
+  - 16.0px minimum tap radius;
+  - no horizontal overflow.
+- Before this run, the GitHub Pages build API reported the pushed commit as `built`. The live `index.html` contains the "How Claude built this →" link, and `how-claude-built-this.html` returns 200.
 
 ---
